@@ -27,6 +27,8 @@ create index if not exists businesses_status_idx on public.businesses(verificati
 alter table public.businesses enable row level security;
 drop policy if exists "Public read approved businesses" on public.businesses;
 create policy "Public read approved businesses" on public.businesses for select using (is_published=true and verification_status='verified');
+drop policy if exists "Owners read own businesses" on public.businesses;
+create policy "Owners read own businesses" on public.businesses for select to authenticated using (owner_id=auth.uid());
 drop policy if exists "Owners submit pending businesses" on public.businesses;
 create policy "Owners submit pending businesses" on public.businesses for insert to authenticated with check (owner_id=auth.uid() and is_published=false and verification_status='pending' and approved_by is null and approved_at is null);
 grant select on public.businesses to anon, authenticated;
@@ -37,6 +39,12 @@ create policy "Owners update own profiles" on public.businesses for update to au
 create table if not exists public.directory_admins (user_id uuid primary key references auth.users(id) on delete cascade, created_at timestamptz default now());
 alter table public.directory_admins enable row level security;
 revoke all on public.directory_admins from anon, authenticated;
+create or replace function public.is_directory_admin()
+returns boolean language sql stable security definer set search_path=public as $
+ select exists(select 1 from public.directory_admins where user_id=auth.uid());
+$;
+revoke all on function public.is_directory_admin() from public;
+grant execute on function public.is_directory_admin() to authenticated;
 create or replace function public.admin_review_business(p_business_id uuid,p_approve boolean)
 returns void language plpgsql security definer set search_path=public as $$
 begin
@@ -48,8 +56,10 @@ begin
 end; $$;
 revoke all on function public.admin_review_business(uuid,boolean) from public;
 grant execute on function public.admin_review_business(uuid,boolean) to authenticated;
-create policy "Admins read all businesses" on public.businesses for select to authenticated using (exists(select 1 from public.directory_admins a where a.user_id=auth.uid()));
-create policy "Admins update all businesses" on public.businesses for update to authenticated using (exists(select 1 from public.directory_admins a where a.user_id=auth.uid())) with check (exists(select 1 from public.directory_admins a where a.user_id=auth.uid()));
+drop policy if exists "Admins read all businesses" on public.businesses;
+create policy "Admins read all businesses" on public.businesses for select to authenticated using (public.is_directory_admin());
+drop policy if exists "Admins update all businesses" on public.businesses;
+create policy "Admins update all businesses" on public.businesses for update to authenticated using (public.is_directory_admin()) with check (public.is_directory_admin());
 create table if not exists public.business_claims (
  id uuid primary key default gen_random_uuid(),
  business_id uuid not null references public.businesses(id) on delete cascade,
@@ -60,7 +70,8 @@ create table if not exists public.business_claims (
 );
 alter table public.business_claims enable row level security;
 grant select,insert on public.business_claims to authenticated;
-create policy "Owners view own claims" on public.business_claims for select to authenticated using (claimant_id=auth.uid() or exists(select 1 from public.directory_admins a where a.user_id=auth.uid()));
+drop policy if exists "Owners view own claims" on public.business_claims;
+create policy "Owners view own claims" on public.business_claims for select to authenticated using (claimant_id=auth.uid() or public.is_directory_admin());
 create policy "Owners request unclaimed profiles" on public.business_claims for insert to authenticated with check (claimant_id=auth.uid() and status='pending' and exists(select 1 from public.businesses b where b.id=business_id and b.owner_id is null));
 create or replace function public.admin_review_business_claim(p_claim_id uuid,p_approve boolean)
 returns void language plpgsql security definer set search_path=public as $$
