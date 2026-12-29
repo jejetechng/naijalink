@@ -1,0 +1,22 @@
+{
+  "project": "NaijaLink",
+  "source_files": [
+    "business_directory_nigeria.pdf",
+    "business_directory_nigeria_101-300.pdf",
+    "nigerian_business_directory_301_600.pdf",
+    "nigeria_business_directory_601-1000.pdf"
+  ],
+  "expected_record_ranges": ["1-100", "101-300", "301-600", "601-1000"],
+  "records_extracted": 1000,
+  "missing_ids": [],
+  "duplicate_business_rows_preserved": true,
+  "fields": ["source_record_id", "name", "category", "city", "state", "address", "phone", "description", "website_url"],
+  "description_policy": "Descriptions are AI-written summaries based only on supplied name, category and location; they are not independently verified business claims.",
+  "website_url_policy": "Blank because source PDFs did not provide website URLs.",
+  "notes": [
+    "Original homepage app/page.tsx and app/globals.css are not to be overwritten.",
+    "Directory route is /directory; owner portal route is /business-owner.",
+    "CSV import is required; imported rows default to unverified and unpublished.",
+    "Directory administrator must be added to public.directory_admins using trusted Supabase SQL Editor context."
+  ]
+}
