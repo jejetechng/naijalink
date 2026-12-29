@@ -147,6 +147,7 @@ export default function Home() {
           <a href="#jobs" onClick={() => { setFilter("job"); setMobileMenu(false); }}>Find Jobs</a>
           <a href="#categories" onClick={() => setMobileMenu(false)}>Categories</a>
           <a href="#how" onClick={() => setMobileMenu(false)}>How it works</a>
+          <a href="/directory" onClick={() => setMobileMenu(false)}>Business Directory</a>
           <a className="nav-login" href="#account" onClick={() => setMobileMenu(false)}>{user ? "My Account" : "Sign in"}</a>
           <a className="nav-cta" href="#post" onClick={() => setMobileMenu(false)}>＋ Post a listing</a>
         </nav>
