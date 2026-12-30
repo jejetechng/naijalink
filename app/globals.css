@@ -44,3 +44,27 @@
 .listing-contact{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 .listing-contact a{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 13px;border:1px solid #d9e3dc;border-radius:999px;text-decoration:none;font-weight:700;font-size:13px;color:#176b43;background:#f3faf5}
 .listing-contact a:hover{background:#e5f4e9}
+
+
+/* NaijaLink jobs directory and clearer primary navigation */
+.nav-links{gap:clamp(10px,1.5vw,22px)}
+.nav-links a{white-space:nowrap}
+.nav-links .nav-cta{padding:13px 18px}
+.jobs-directory{background:#f6faf5}
+.jobs-directory .section-heading{align-items:center}
+.job-directory-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
+.job-directory-card{display:flex;flex-direction:column;min-width:0;background:#fff;border:1px solid #e1e9e2;border-radius:16px;padding:20px;box-shadow:0 8px 24px rgba(20,55,35,.05)}
+.job-card-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.job-badge{display:inline-flex;background:#e8f5eb;color:#087448;border-radius:999px;padding:6px 10px;font-size:11px;font-weight:800}
+.job-index{font-size:12px;color:#9aa69d;font-weight:800}
+.job-directory-card h3{font-size:19px;line-height:1.25;color:#17291f;margin:0 0 7px}
+.job-company{font-size:13px;color:#3c5145}
+.job-location{font-size:12px;color:#68766d;margin:12px 0 8px}
+.job-description{font-size:13px;line-height:1.6;color:#58675e;min-height:62px;margin:0 0 14px}
+.job-deadline{font-size:11px;font-weight:700;color:#805b1c;background:#fff7e7;border-radius:7px;padding:8px 10px;margin-top:auto}
+.job-apply{display:block;text-align:center;background:#087b51;color:#fff;border-radius:9px;padding:12px 14px;margin-top:12px;font-size:12px;font-weight:800}
+.job-apply:hover{background:#056640}
+.job-source-note{font-size:11px;line-height:1.6;color:#7b887f;margin-top:18px}
+.filter-tabs a{display:inline-flex;align-items:center;padding:10px 13px;border-radius:999px;background:#f0f5f0;color:#176b43;font-size:12px;font-weight:800}
+@media(max-width:900px){.job-directory-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.job-directory-grid{grid-template-columns:1fr}.jobs-directory .section-heading{align-items:flex-start;flex-direction:column}.job-description{min-height:0}.nav-links a{white-space:normal}}

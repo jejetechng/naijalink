@@ -44,6 +44,20 @@ const locations: Record<string, string[]> = {
   Kano: ["All areas", "Kano Municipal", "Nassarawa", "Fagge"]
 };
 
+
+const seedJobs = [
+  { title:"Customer Operations Intern", company:"Duplo", location:"Lagos (Hybrid)", type:"Internship", deadline:"9 Jan 2027", description:"Support customer onboarding, answer enquiries and maintain customer support records.", url:"https://ng.prosple.com/graduate-employers/duplo/jobs-internships/customer-operations-intern-0" },
+  { title:"Facility & Admin Assistant", company:"CLEEN Foundation", location:"Lagos Mainland", type:"Full-time", deadline:"8 Jan 2027", description:"Support office facilities, supplies, vendor coordination and administrative operations.", url:"https://cleen.org/wp-content/uploads/2026/12/VACANCY-FOR-FACILITY-AND-ADMIN-ASSISTANT-LAGOS-OFFICE.pdf" },
+  { title:"Sales Graduate Trainee", company:"Excellium Business Limited", location:"Magodo, Lagos", type:"Full-time", deadline:"31 Dec 2026", description:"Support business development, prospect research, client meetings and sales follow-up.", url:"https://www.myjobnigeria.com/jobs/sales-graduate-trainee-at-excellium-business-limited-magodo-lagos/" },
+  { title:"Sales Associate / Sales Trainee", company:"Maybrands Nigeria Limited", location:"Ikeja / Lekki and other locations", type:"Full-time", deadline:"31 Dec 2026", description:"Assist customers, process sales and maintain retail displays and stock.", url:"https://www.myjobnigeria.com/jobs/sales-associate-sales-trainee-at-maybrands-nigeria-limited-multiple-locations-130996/" },
+  { title:"AI Product Operation Intern", company:"Carlcare Development", location:"Ikeja, Lagos", type:"Internship", deadline:"31 Dec 2026", description:"Support online communities, product education and local digital campaigns.", url:"https://getjob.com.ng/jobs/ai-product-operation-intern-at-carlcare-development-ikeja-lagos/" },
+  { title:"Customer Support Intern (Fintech)", company:"The FAAR Experience (for a client)", location:"Remote (Lagos)", type:"Internship", deadline:"Check advert", description:"Help customers through chat, email and messaging; maintain support records and FAQs.", url:"https://media.licdn.com/dms/document/media/v2/D4E1FAQGP_1yWGGSf8w/feedshare-document-url-metadata-scrapper-pdf/B4EaJfmD7iHgA4-/0/1796900144456?e=1798041600&t=a5l5UWctRw3ahmEQ6LUeNbAr3pt-5HARMHxivAKPOBY&v=beta#page=3" },
+  { title:"Customer Service Intern", company:"Abbstal Limited", location:"Lagos", type:"Internship", deadline:"Check advert", description:"Respond to customer enquiries, support complaint resolution and keep interaction records.", url:"https://ng.indeed.com/q-customer-care-intern-l-lagos-jobs.html?l=lagos&q=customer+care+intern" },
+  { title:"Customer Support Agent", company:"iRecharge Subsidiary", location:"Lagos", type:"Full-time", deadline:"Check advert", description:"Support customers, handle enquiries and follow customer protection and privacy procedures.", url:"https://ng.indeed.com/q-customer-care-intern-l-lagos-jobs.html?l=lagos&q=customer+care+intern" },
+  { title:"Tour Intern", company:"Recruit Consult", location:"Lagos", type:"Internship", deadline:"Check advert", description:"Assist with tour research, itinerary preparation, customer enquiries and booking follow-ups.", url:"https://ng.indeed.com/q-customer-service-intern-l-lagos-jobs.html" },
+  { title:"Administrative Assistant (Internship)", company:"Bincom ICT Solutions", location:"Lagos", type:"Internship", deadline:"Check advert", description:"Provide office administration, equipment and inventory support; suitable for attachment or NYSC.", url:"https://ng.indeed.com/q-bincom-ict-l-lagos-jobs.html?l=lagos&q=bincom+ict" }
+];
+
 const categories = [
   { icon: "🔧", name: "Repairs & Maintenance", hint: "Plumbers, electricians, AC" },
   { icon: "🧹", name: "Home Services", hint: "Cleaning, laundry, moving" },
@@ -99,6 +113,10 @@ export default function Home() {
     client.auth.getUser().then(({ data }: any) => setUser(data.user));
     const { data: listener } = client.auth.onAuthStateChange((_event: string, session: any) => {
       setUser(session?.user ?? null);
+      // Email confirmation can return to this page with a new authenticated session.
+      // Refresh listings after the auth callback completes so the first post-verification
+      // view has the same contact details as a later sign-in.
+      setTimeout(() => { void loadListings(client); }, 0);
     });
     loadListings(client);
     async function loadBusinesses() {
@@ -174,13 +192,12 @@ export default function Home() {
         <a className="brand" href="#" aria-label="NaijaLink home"><span className="brand-mark">N</span><span>Naija<span className="brand-green">Link</span><small>LOCAL SERVICES • JOBS • BUSINESSES</small></span></a>
         <button className="menu-toggle" onClick={() => setMobileMenu(!mobileMenu)} aria-label="Toggle menu">☰</button>
         <nav className={mobileMenu ? "nav-links open" : "nav-links"}>
-          <a href="#explore" onClick={() => setMobileMenu(false)}>Find Services</a>
-          <a href="#jobs" onClick={() => { setFilter("job"); setMobileMenu(false); }}>Find Jobs</a>
-          <a href="#categories" onClick={() => setMobileMenu(false)}>Categories</a>
-          <a href="#how" onClick={() => setMobileMenu(false)}>How it works</a>
-          <a href="#businesses" onClick={() => setMobileMenu(false)}>Find Businesses</a>
+          <a href="#" onClick={() => setMobileMenu(false)}>Home</a>
+          <a href="#jobs" onClick={() => setMobileMenu(false)}>Explore Jobs</a>
+          <a href="#businesses" onClick={() => setMobileMenu(false)}>Explore Businesses</a>
+          <a href="#explore" onClick={() => { setFilter("service"); setMobileMenu(false); }}>Explore Services</a>
           <a className="nav-login" href="#account" onClick={() => setMobileMenu(false)}>{user ? "My Account" : "Sign in"}</a>
-          <a className="nav-cta" href="#post" onClick={() => setMobileMenu(false)}>＋ Post a listing</a>
+          <a className="nav-cta" href="#post" onClick={() => setMobileMenu(false)}>＋ Publish Listing</a>
         </nav>
       </header>
 
@@ -213,6 +230,20 @@ export default function Home() {
           <a className="button button-primary search-button" href="#explore">Search listings →</a>
         </div>
         <div className="popular-searches"><span>POPULAR:</span>{["Plumber", "Electrician", "Cleaning", "Mechanic", "Graphic designer"].map(x => <button key={x} onClick={() => { setQuery(x); setFilter("service"); }}>{x}</button>)}</div>
+      </section>
+
+      <section className="section jobs-directory" id="jobs">
+        <div className="section-heading"><div><span className="eyebrow">OPPORTUNITIES ACROSS NIGERIA</span><h2>Explore Jobs</h2><p className="section-subtitle">A starter collection of advertised roles. Open the original advert to confirm details before applying.</p></div><a className="button button-primary" href="#post">＋ Publish Listing</a></div>
+        <div className="job-directory-grid">
+          {seedJobs.map((job, index) => <article className="job-directory-card" key={job.title + job.company}>
+            <div className="job-card-heading"><span className="job-badge">{job.type}</span><span className="job-index">{String(index + 1).padStart(2,"0")}</span></div>
+            <h3>{job.title}</h3><strong className="job-company">{job.company}</strong>
+            <p className="job-location">⌖ {job.location}</p><p className="job-description">{job.description}</p>
+            <div className="job-deadline">Closing date: {job.deadline}</div>
+            <a className="job-apply" href={job.url} target="_blank" rel="noopener noreferrer">View original advert / Apply ↗</a>
+          </article>)}
+        </div>
+        <p className="job-source-note">These are third-party adverts, not jobs offered by NaijaLink. Some may close or change; check the source page before sharing personal information. Never pay to apply.</p>
       </section>
 
       <section className="section business-section" id="businesses">
@@ -251,7 +282,7 @@ export default function Home() {
       </section>
 
       <section className="section listings-section" id="explore">
-        <div className="section-heading"><div><span className="eyebrow">DISCOVER YOUR NEXT CONNECTION</span><h2>Explore NaijaLink</h2><p className="section-subtitle">Real opportunities and local services shared by the community.</p></div><div className="filter-tabs"><button className={filter === "all" ? "active" : ""} onClick={() => setFilter("all")}>All</button><button className={filter === "service" ? "active" : ""} onClick={() => setFilter("service")}>Services</button><button className={filter === "job" ? "active" : ""} onClick={() => setFilter("job")}>Jobs</button></div></div>
+        <div className="section-heading"><div><span className="eyebrow">DISCOVER YOUR NEXT CONNECTION</span><h2>Explore Services</h2><p className="section-subtitle">Find local service providers shared by the community.</p></div><div className="filter-tabs"><button className="active" onClick={() => setFilter("service")}>Services</button><a href="#jobs">Explore Jobs ↗</a><a href="#businesses">Explore Businesses ↗</a></div></div>
         <div className="listing-grid">
           {shown.length ? shown.map(item => <article className="listing-card" key={item.id}><div className="listing-card-top"><span className={item.listing_type === "job" ? "listing-type job-type" : "listing-type"}>{item.listing_type === "job" ? "JOB OPPORTUNITY" : "LOCAL SERVICE"}</span><span className="listing-category">{item.category}</span></div><h3>{item.title}</h3><p>{item.description}</p><div className="listing-location">⌖ {item.location}</div>{item.listing_type === "service" && (item.contact_phone || item.whatsapp_phone) && <div className="listing-contact">{item.contact_phone && <a href={`tel:${item.contact_phone}`}>☎ Call provider</a>}{(item.whatsapp_phone || item.contact_phone) && <a href={`https://wa.me/${(item.whatsapp_phone || item.contact_phone || "").replace(/\D/g, "").replace(/^0/, "234")}`} target="_blank" rel="noreferrer">☏ WhatsApp</a>}</div>}<div className="listing-card-footer"><span>Posted on NaijaLink</span><span className="listing-arrow">↗</span></div></article>) : <div className="empty-state"><span>🔎</span><h3>No matching listings just yet</h3><p>Try another search or location. New opportunities are added by the community.</p><button className="button button-primary" onClick={() => { setQuery(""); setSelectedState("All states"); setSelectedArea("All areas"); setFilter("all"); }}>Clear filters</button></div>}
         </div>
