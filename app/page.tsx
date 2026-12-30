@@ -1,14 +1,267 @@
-"use client";
-import './directory.css';
+ "use client";
+
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
 import { createClient } from "@supabase/supabase-js";
-type Business={source_record_id:string;name:string;category:string;city:string;state:string;address:string;phone:string;description:string;website_url:string};
-const states=["Abia","Adamawa","Akwa Ibom","Anambra","Bauchi","Bayelsa","Benue","Borno","Cross River","Delta","Ebonyi","Edo","Ekiti","Enugu","FCT","Gombe","Imo","Jigawa","Kaduna","Kano","Katsina","Kebbi","Kogi","Kwara","Lagos","Nasarawa","Niger","Ogun","Ondo","Osun","Oyo","Plateau","Rivers","Sokoto","Taraba","Yobe","Zamfara"];
-export default function DirectoryPage(){const [data,setData]=useState<Business[]>([]),[q,setQ]=useState(""),[cat,setCat]=useState(""),[city,setCity]=useState(""),[state,setState]=useState("");
-useEffect(()=>{const url=process.env.NEXT_PUBLIC_SUPABASE_URL;const key=process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;if(!url||!key)return;const db=createClient(url,key);db.from('businesses').select('source_record_id,name,category,city,state,address,phone,description,website_url').eq('is_published',true).eq('verification_status','verified').order('name').then(({data,error})=>{if(!error)setData((data||[]) as Business[]);});},[]);
-const cats=useMemo(()=>[...new Set(data.map(x=>x.category).filter(Boolean))].sort(),[data]);const cities=useMemo(()=>[...new Set(data.filter(x=>!state||x.state===state).map(x=>x.city).filter(Boolean))].sort(),[data,state]);
-const filtered=useMemo(()=>data.filter(x=>(!q||x.name.toLowerCase().includes(q.toLowerCase()))&&(!cat||x.category===cat)&&(!city||x.city===city)&&(!state||x.state===state)),[data,q,cat,city,state]);
-return <main className="dir"><header className="dirHead"><Link href="/" className="back">← NaijaLink home</Link><div className="eyebrow">DISCOVER LOCAL BUSINESSES</div><h1>Find the right business,<br/><em>right around Nigeria.</em></h1><p>Explore businesses and services across all 36 states and the FCT.</p><div className="search"><span>⌕</span><input aria-label="Search business names" placeholder="Search by business name..." value={q} onChange={e=>setQ(e.target.value)}/></div></header>
-<section className="dirBody"><div className="filters"><label>Category<select value={cat} onChange={e=>setCat(e.target.value)}><option value="">All categories</option>{cats.map(x=><option key={x}>{x}</option>)}</select></label><label>State<select value={state} onChange={e=>{setState(e.target.value);setCity('')}}><option value="">All states & FCT</option>{states.map(x=><option key={x}>{x}</option>)}</select></label><label>City<select value={city} onChange={e=>setCity(e.target.value)}><option value="">All cities</option>{cities.map(x=><option key={x}>{x}</option>)}</select></label><button onClick={()=>{setQ('');setCat('');setCity('');setState('')}}>Clear filters</button></div>
-<div className="resultbar"><strong>{filtered.length.toLocaleString()} businesses</strong><span>Public directory · No sign-in required</span></div>{!process.env.NEXT_PUBLIC_SUPABASE_URL&&<div className="empty">Connect Supabase to show approved and published listings. The source CSV is included in this package for administrator review and import.</div>}<div className="cards">{filtered.map(b=><article className="biz" key={b.source_record_id}><div className="bizTop"><span className="tag">{b.category||'Business'}</span><small>#{b.source_record_id}</small></div><h2>{b.name}</h2><p className="place">⌖ {b.city}{b.city&&b.state?', ':''}{b.state}</p>{b.description&&<p className="desc">{b.description}</p>}{b.address&&<p className="address">{b.address}</p>}<div className="bizLinks">{b.phone&&<a className="phone" href={`tel:${b.phone}`}>☎ {b.phone}</a>}{b.website_url&&<a href={b.website_url} target="_blank" rel="noreferrer">Website ↗</a>}</div></article>)}</div>{filtered.length===0&&<div className="empty">No businesses match those filters. Try a different search.</div>}</section><footer className="dirFoot">NaijaLink · Connecting Nigeria to local businesses</footer></main>}
+
+type Business = {
+  source_record_id: number;
+  name: string;
+  category: string | null;
+  city: string | null;
+  state: string | null;
+  address: string | null;
+  phone: string | null;
+  description: string | null;
+  website_url: string | null;
+};
+
+type Listing = {
+  id: string;
+  title: string;
+  description: string;
+  category: string;
+  location: string;
+  listing_type: "service" | "job";
+  created_at?: string;
+};
+
+const states = [
+  "All states", "Abia", "Adamawa", "Akwa Ibom", "Anambra", "Bauchi", "Bayelsa",
+  "Benue", "Borno", "Cross River", "Delta", "Ebonyi", "Edo", "Ekiti", "Enugu",
+  "FCT", "Gombe", "Imo", "Jigawa", "Kaduna", "Kano", "Katsina", "Kebbi",
+  "Kogi", "Kwara", "Lagos", "Nasarawa", "Niger", "Ogun", "Ondo", "Osun",
+  "Oyo", "Plateau", "Rivers", "Sokoto", "Taraba", "Yobe", "Zamfara"
+];
+
+const locations: Record<string, string[]> = {
+  Lagos: ["All areas", "Ikeja", "Lekki", "Victoria Island", "Surulere", "Yaba", "Ajah", "Ikorodu", "Festac", "Agege"],
+  FCT: ["All areas", "Abuja Municipal", "Gwarinpa", "Wuse", "Maitama", "Garki", "Kubwa", "Lugbe"],
+  Ogun: ["All areas", "Abeokuta", "Sagamu", "Ijebu Ode", "Ota"],
+  Rivers: ["All areas", "Port Harcourt", "Obio-Akpor", "Eleme"],
+  Oyo: ["All areas", "Ibadan", "Ogbomosho", "Oyo"],
+  Kano: ["All areas", "Kano Municipal", "Nassarawa", "Fagge"]
+};
+
+const categories = [
+  { icon: "🔧", name: "Repairs & Maintenance", hint: "Plumbers, electricians, AC" },
+  { icon: "🧹", name: "Home Services", hint: "Cleaning, laundry, moving" },
+  { icon: "💇", name: "Beauty & Wellness", hint: "Barbers, salons, makeup" },
+  { icon: "🚗", name: "Auto Services", hint: "Mechanics, car wash, towing" },
+  { icon: "🍲", name: "Food & Catering", hint: "Chefs, bakers, caterers" },
+  { icon: "📸", name: "Creative & Events", hint: "Photo, video, decorators" },
+  { icon: "💻", name: "Technology", hint: "Repairs, design, IT support" },
+  { icon: "📚", name: "Lessons & Training", hint: "Tutors, coaches, classes" }
+];
+
+export default function Home() {
+  const [db, setDb] = useState<any>(null);
+  const [user, setUser] = useState<any>(null);
+  const [items, setItems] = useState<Listing[]>([]);
+  const [businesses, setBusinesses] = useState<Business[]>([]);
+  const [businessQuery, setBusinessQuery] = useState("");
+  const [businessCategory, setBusinessCategory] = useState("All categories");
+  const [businessState, setBusinessState] = useState("All states");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [category, setCategory] = useState("General");
+  const [location, setLocation] = useState("");
+  const [kind, setKind] = useState<"service" | "job">("service");
+  const [filter, setFilter] = useState("all");
+  const [query, setQuery] = useState("");
+  const [selectedState, setSelectedState] = useState("All states");
+  const [selectedArea, setSelectedArea] = useState("All areas");
+  const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [mobileMenu, setMobileMenu] = useState(false);
+
+  async function loadListings(client: any) {
+    const { data, error } = await client.from("listings").select("*")
+      .eq("status", "published").order("created_at", { ascending: false });
+    if (error) setMsg(error.message);
+    else setItems(data || []);
+  }
+
+  useEffect(() => {
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    if (!url || !key) {
+      setMsg("The Supabase public URL and anon key need to be set in Vercel.");
+      return;
+    }
+    const client = createClient(url, key);
+    setDb(client);
+    client.auth.getUser().then(({ data }: any) => setUser(data.user));
+    const { data: listener } = client.auth.onAuthStateChange((_event: string, session: any) => {
+      setUser(session?.user ?? null);
+    });
+    loadListings(client);
+    async function loadBusinesses() {
+      const { data, error } = await client.from("businesses")
+        .select("source_record_id,name,category,city,state,address,phone,description,website_url")
+        .eq("is_published", true).eq("verification_status", "verified")
+        .order("name").limit(1000);
+      if (error) console.error("NaijaLink business search failed:", error.message);
+      else setBusinesses((data || []) as Business[]);
+    }
+    void loadBusinesses();
+    return () => listener.subscription.unsubscribe();
+  }, []);
+
+  async function auth(mode: "signup" | "login") {
+    if (!db) return;
+    setBusy(true);
+    const result = mode === "signup"
+      ? await db.auth.signUp({ email, password })
+      : await db.auth.signInWithPassword({ email, password });
+    setMsg(result.error?.message || (mode === "signup"
+      ? "Account created. Check your email if confirmation is enabled."
+      : "You are signed in."));
+    setBusy(false);
+  }
+
+  async function postListing() {
+    if (!user) {
+      setMsg("Please sign in before publishing a listing.");
+      document.getElementById("account")?.scrollIntoView({ behavior: "smooth" });
+      return;
+    }
+    if (!title.trim() || !description.trim() || !location.trim()) {
+      setMsg("Please complete the title, location and description.");
+      return;
+    }
+    setBusy(true);
+    const { error } = await db.from("listings").insert({
+      user_id: user.id, title: title.trim(), description: description.trim(),
+      category, location: location.trim(), listing_type: kind, status: "published"
+    });
+    if (error) setMsg(error.message);
+    else {
+      setMsg("Your listing has been published.");
+      setTitle(""); setDescription(""); setLocation("");
+      await loadListings(db);
+    }
+    setBusy(false);
+  }
+
+  const shown = useMemo(() => items.filter((item) => {
+    const matchesType = filter === "all" || item.listing_type === filter;
+    const text = `${item.title} ${item.description} ${item.category} ${item.location}`.toLowerCase();
+    const matchesSearch = !query.trim() || text.includes(query.toLowerCase().trim());
+    const loc = item.location.toLowerCase();
+    const matchesState = selectedState === "All states" || loc.includes(selectedState.toLowerCase());
+    const matchesArea = selectedArea === "All areas" || loc.includes(selectedArea.toLowerCase());
+    return matchesType && matchesSearch && matchesState && matchesArea;
+  }), [items, filter, query, selectedState, selectedArea]);
+
+  function chooseCategory(name: string) {
+    setQuery(name.split(" ")[0]);
+    setFilter("service");
+    document.getElementById("explore")?.scrollIntoView({ behavior: "smooth" });
+  }
+
+  return (
+    <main>
+      <div className="topline">Your neighbourhood. Your people. Your NaijaLink. <span>Made for Nigeria 🇳🇬</span></div>
+      <header className="site-header">
+        <a className="brand" href="#" aria-label="NaijaLink home"><span className="brand-mark">N</span><span>Naija<span className="brand-green">Link</span><small>LOCAL SERVICES • JOBS • BUSINESSES</small></span></a>
+        <button className="menu-toggle" onClick={() => setMobileMenu(!mobileMenu)} aria-label="Toggle menu">☰</button>
+        <nav className={mobileMenu ? "nav-links open" : "nav-links"}>
+          <a href="#explore" onClick={() => setMobileMenu(false)}>Find Services</a>
+          <a href="#jobs" onClick={() => { setFilter("job"); setMobileMenu(false); }}>Find Jobs</a>
+          <a href="#categories" onClick={() => setMobileMenu(false)}>Categories</a>
+          <a href="#how" onClick={() => setMobileMenu(false)}>How it works</a>
+          <a href="#businesses" onClick={() => setMobileMenu(false)}>Find Businesses</a>
+          <a className="nav-login" href="#account" onClick={() => setMobileMenu(false)}>{user ? "My Account" : "Sign in"}</a>
+          <a className="nav-cta" href="#post" onClick={() => setMobileMenu(false)}>＋ Post a listing</a>
+        </nav>
+      </header>
+
+      <section className="hero">
+        <div className="hero-copy">
+          <div className="eyebrow"><span className="live-dot"></span> THE MARKETPLACE THAT GETS NAIJA</div>
+          <h1>Good people.<br /><em>Great services.</em><br />Right around you.</h1>
+          <p>From the plumber down your street to your next big job opportunity — discover what you need, right here in Nigeria.</p>
+          <div className="hero-actions">
+            <a className="button button-primary" href="#businesses">Find a business <span>→</span></a>
+            <a className="button button-light" href="#explore">Explore services</a>
+          </div>
+          <div className="hero-proof"><span>🇳🇬</span><div><strong>Built for Nigerians</strong><small>Connecting local talent to local needs.</small></div></div>
+        </div>
+        <div className="hero-visual">
+          <div className="hero-photo"></div>
+          <div className="photo-tag tag-top"><span>✦</span> Local talent, one tap away</div>
+          <div className="photo-tag tag-bottom"><span className="tag-icon">✓</span><div><strong>Discover your next connection</strong><small>Services • Jobs • Businesses</small></div></div>
+          <div className="hero-stamp">NAIJA<br />TO THE<br /><b>WORLD</b> ✦</div>
+        </div>
+        <div className="hero-bottom"><span>SCROLL TO DISCOVER</span><span className="scroll-line"></span><span>01 / 04</span></div>
+      </section>
+
+      <section className="search-panel" aria-label="Search listings">
+        <div className="search-heading"><span className="search-icon">⌕</span><div><strong>What are you looking for?</strong><small>Find trusted services and opportunities near you.</small></div></div>
+        <div className="search-controls">
+          <label className="search-field"><span>⌕</span><input value={query} onChange={e => setQuery(e.target.value)} placeholder="e.g. plumber, makeup artist, driver..." /></label>
+          <label className="select-field"><small>STATE</small><select value={selectedState} onChange={e => { setSelectedState(e.target.value); setSelectedArea("All areas"); }} aria-label="Select state">{states.map(s => <option key={s}>{s}</option>)}</select></label>
+          <label className="select-field"><small>CITY / AREA</small><select value={selectedArea} onChange={e => setSelectedArea(e.target.value)} aria-label="Select city or area"><option>All areas</option>{(locations[selectedState] || []).filter(x => x !== "All areas").map(x => <option key={x}>{x}</option>)}</select></label>
+          <a className="button button-primary search-button" href="#explore">Search listings →</a>
+        </div>
+        <div className="popular-searches"><span>POPULAR:</span>{["Plumber", "Electrician", "Cleaning", "Mechanic", "Graphic designer"].map(x => <button key={x} onClick={() => { setQuery(x); setFilter("service"); }}>{x}</button>)}</div>
+      </section>
+
+      <section className="section business-section" id="businesses">
+        <div className="section-heading"><div><span className="eyebrow">BUSINESSES ACROSS NIGERIA</span><h2>Find a business<br className="desktop-break" /> that fits your needs.</h2><p className="section-subtitle">Search business names, categories and locations. No sign-in needed.</p></div><span className="business-count">{businesses.length.toLocaleString()} listed businesses</span></div>
+        <div className="business-search">
+          <label className="business-query"><span>⌕</span><input value={businessQuery} onChange={e => setBusinessQuery(e.target.value)} placeholder="Search a business, e.g. supermarket, pharmacy..." aria-label="Search businesses" /></label>
+          <select value={businessCategory} onChange={e => setBusinessCategory(e.target.value)} aria-label="Filter businesses by category"><option>All categories</option>{[...new Set(businesses.map(b => b.category).filter((x): x is string => Boolean(x)))].sort().map(c => <option key={c}>{c}</option>)}</select>
+          <select value={businessState} onChange={e => setBusinessState(e.target.value)} aria-label="Filter businesses by state">{states.map(st => <option key={st}>{st}</option>)}</select>
+        </div>
+        <div className="business-grid">
+          {businesses.filter(b => {
+            const q = businessQuery.trim().toLowerCase();
+            const searchable = [b.name,b.category,b.city,b.state,b.address,b.description].filter(Boolean).join(" ").toLowerCase();
+            return (!q || searchable.includes(q)) && (businessCategory === "All categories" || b.category === businessCategory) && (businessState === "All states" || b.state === businessState);
+          }).slice(0, 60).map(b => {
+            const category = (b.category || "Business").toLowerCase();
+            const visual = category.includes("food") || category.includes("restaurant") || category.includes("cater") ? "🍽️" : category.includes("pharmacy") || category.includes("health") ? "⚕️" : category.includes("supermarket") || category.includes("store") ? "🛍️" : category.includes("electronic") || category.includes("tech") ? "💻" : category.includes("hotel") ? "🏨" : category.includes("school") || category.includes("education") ? "📚" : category.includes("salon") || category.includes("beauty") ? "✨" : "🏬";
+            const summary = b.category ? (b.name.toLowerCase().includes(b.category.toLowerCase()) ? `Listed under ${b.category} in ${[b.city,b.state].filter(Boolean).join(", ") || "Nigeria"}.` : `${b.name} is listed as a ${b.category.toLowerCase()} business in ${[b.city,b.state].filter(Boolean).join(", ") || "Nigeria"}.`) : `${b.name} is listed on NaijaLink. Contact the business to confirm its products and services.`;
+            return <article className="business-card" key={b.source_record_id}>
+              <div className="business-art" aria-label={`Illustration for ${b.category || "business"} category`}><span>{visual}</span><small>{b.category || "LOCAL BUSINESS"}</small></div>
+              <div className="business-card-body"><span className="business-pill">{b.category || "Business"}</span><h3>{b.name}</h3><p className="business-place">⌖ {[b.city,b.state].filter(Boolean).join(", ") || "Nigeria"}</p><p className="business-summary">{summary}</p>
+                {b.address && <p className="business-address">{b.address}</p>}
+                <div className="business-actions">{b.phone && <a href={`tel:${b.phone}`}>☎ Call business</a>}{b.website_url && <a href={b.website_url.startsWith("http") ? b.website_url : `https://${b.website_url}`} target="_blank" rel="noreferrer">Visit website ↗</a>}</div>
+              </div>
+            </article>;
+          })}
+          {businesses.length === 0 && <div className="business-empty">Business listings are loading or temporarily unavailable. Please try again shortly.</div>}
+          {businesses.length > 0 && businesses.filter(b => { const q=businessQuery.trim().toLowerCase(); const t=[b.name,b.category,b.city,b.state,b.address,b.description].filter(Boolean).join(" ").toLowerCase(); return (!q || t.includes(q)) && (businessCategory==="All categories" || b.category===businessCategory) && (businessState==="All states" || b.state===businessState); }).length === 0 && <div className="business-empty">No businesses match that search. Try another name, category or state.</div>}
+        </div>
+        <p className="business-note">Showing up to 60 matching businesses. Business category artwork is illustrative, not a photograph of the actual shop or its products.</p>
+      </section>
+
+      <section className="section categories-section" id="categories">
+        <div className="section-heading"><div><span className="eyebrow">EXPLORE WHAT YOU NEED</span><h2>What can we help<br className="desktop-break" /> you find today?</h2></div><a className="text-link" href="#explore">Browse all services <span>↗</span></a></div>
+        <div className="category-grid">{categories.map((c, i) => <button className="category-card" key={c.name} onClick={() => chooseCategory(c.name)}><span className={`category-icon icon-${i}`}>{c.icon}</span><strong>{c.name}</strong><small>{c.hint}</small><span className="category-arrow">↗</span></button>)}</div>
+      </section>
+
+      <section className="section listings-section" id="explore">
+        <div className="section-heading"><div><span className="eyebrow">DISCOVER YOUR NEXT CONNECTION</span><h2>Explore NaijaLink</h2><p className="section-subtitle">Real opportunities and local services shared by the community.</p></div><div className="filter-tabs"><button className={filter === "all" ? "active" : ""} onClick={() => setFilter("all")}>All</button><button className={filter === "service" ? "active" : ""} onClick={() => setFilter("service")}>Services</button><button className={filter === "job" ? "active" : ""} onClick={() => setFilter("job")}>Jobs</button></div></div>
+        <div className="listing-grid">
+          {shown.length ? shown.map(item => <article className="listing-card" key={item.id}><div className="listing-card-top"><span className={item.listing_type === "job" ? "listing-type job-type" : "listing-type"}>{item.listing_type === "job" ? "JOB OPPORTUNITY" : "LOCAL SERVICE"}</span><span className="listing-category">{item.category}</span></div><h3>{item.title}</h3><p>{item.description}</p><div className="listing-location">⌖ {item.location}</div><div className="listing-card-footer"><span>Posted on NaijaLink</span><span className="listing-arrow">↗</span></div></article>) : <div className="empty-state"><span>🔎</span><h3>No matching listings just yet</h3><p>Try another search or location. New opportunities are added by the community.</p><button className="button button-primary" onClick={() => { setQuery(""); setSelectedState("All states"); setSelectedArea("All areas"); setFilter("all"); }}>Clear filters</button></div>}
+        </div>
+      </section>
+
+      <section className="jobs-banner" id="jobs"><div><span className="eyebrow">YOUR NEXT CHAPTER STARTS HERE</span><h2>Talent is everywhere.<br /><em>Opportunity should be too.</em></h2><p>Discover job openings and connect with people looking for the skills you bring.</p><button className="button button-dark" onClick={() => { setFilter("job"); document.getElementById("explore")?.scrollIntoView({ behavior: "smooth" }); }}>Explore job opportunities →</button></div><div className="jobs-art"><div className="jobs-circle">✦</div><div className="jobs-note">YOUR<br />NEXT<br /><b>MOVE</b> ↗</div></div></section>
+
+      <section className="section how-section" id="how"><div className="section-heading"><div><span className="eyebrow">SIMPLE AS ABC</span><h2>Getting connected<br />is easy.</h2></div><p className="how-intro">Whether you need a helping hand or have a skill to share, NaijaLink makes the connection simple.</p></div><div className="steps-grid"><div className="step"><span>01</span><div className="step-icon">🔍</div><h3>Discover</h3><p>Search services, businesses and job opportunities in your area.</p></div><div className="step"><span>02</span><div className="step-icon">🤝</div><h3>Connect</h3><p>Explore listings and find the people or opportunities that fit.</p></div><div className="step"><span>03</span><div className="step-icon">🚀</div><h3>Get moving</h3><p>Take the next step and grow with your local community.</p></div></div></section>
+
+      <section className="join-banner"><div><span className="eyebrow">YOUR COMMUNITY IS HERE</span><h2>Have a skill? Have a business?<br /><em>Let NaijaLink know.</em></h2><p>Create an account to publish a listing and reach people looking for what you offer.</p></div><a className="button button-dark" href="#post">Get started free →</a></section>
+
+      <section className="section account-section" id="post"><div className="account-copy"><span className="eyebrow">GROW WITH NAIJALINK</span><h2>Put what you do<br />on the map.</h2><p>Share a service or job opportunity with people across your community. Browsing is open to everyone; an account is only needed to publish.</p><div className="account-benefit">✓ Reach people searching in your area</div><div className="account-benefit">✓ Manage your published listings</div></div><div className="form-card"><h3>Publish a listing</h3><p className="form-help">Sign in first if you already have an account.</p><label>Listing type<select value={kind} onChange={e => setKind(e.target.value as "service" | "job")}><option value="service">Local service</option><option value="job">Job opportunity</option></select></label><label>Title<input value={title} onChange={e => setTitle(e.target.value)} placeholder="e.g. Experienced electrician" /></label><label>Category<input value={category} onChange={e => setCategory(e.target.value)} placeholder="e.g. Repairs & Maintenance" /></label><label>Location<input value={location} onChange={e => setLocation(e.target.value)} placeholder="e.g. Ikeja, Lagos" /></label><label>Description<textarea value={description} onChange={e => setDescription(e.target.value)} placeholder="Tell people what you offer..." /></label><button className="button button-primary form-submit" onClick={postListing} disabled={busy}>{busy ? "Please wait..." : "Publish listing →"}</button></div></section>
+
+      <section className="account-strip" id="account"><div><span className="eyebrow">WELCOME TO THE COMMUNITY</span><h2>{user ? "You're part of NaijaLink." : "Already have an account?"}</h2><p>{user ? `Signed in as ${user.email}` : "Sign in or create an account to publish and manage your listings."}</p></div>{user ? <button className="button button-light" onClick={() => db.auth.signOut()}>Sign out</button> : <div className="auth-box"><input type="email" placeholder="Email address" value={email} onChange={e => setEmail(e.target.value)} /><input type="password" placeholder="Password" value={password} onChange={e => setPassword(e.target.value)} /><button className="button button-primary" onClick={() => auth("login")} disabled={busy}>Sign in</button><button className="auth-signup" onClick={() => auth("signup")} disabled={busy}>Create a new account</button></div>}{msg && <p className="notice" role="status">{msg}</p>}</section>
+
+      <footer className="footer"><a className="brand footer-brand" href="#"><span className="brand-mark">N</span><span>Naija<span className="brand-green">Link</span><small>LOCAL SERVICES • JOBS • BUSINESSES</small></span></a><p>Connecting local talent, services and opportunities across Nigeria.</p><div className="footer-bottom"><span>© {new Date().getFullYear()} NaijaLink. Made for Nigeria 🇳🇬</span><span>Discover local. Connect better.</span></div></footer>
+    </main>
+  );
+}
