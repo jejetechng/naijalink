@@ -99,6 +99,10 @@ export default function Home() {
     client.auth.getUser().then(({ data }: any) => setUser(data.user));
     const { data: listener } = client.auth.onAuthStateChange((_event: string, session: any) => {
       setUser(session?.user ?? null);
+      // Email confirmation can return to this page with a new authenticated session.
+      // Refresh listings after the auth callback completes so the first post-verification
+      // view has the same contact details as a later sign-in.
+      setTimeout(() => { void loadListings(client); }, 0);
     });
     loadListings(client);
     async function loadBusinesses() {
