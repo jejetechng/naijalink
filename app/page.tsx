@@ -157,11 +157,11 @@ export default function Home() {
     if (!db) return;
     setConfirmationSent(false);
     const cleanEmail = email.trim();
-    if (mode === "signup" && /@gmail\\.co$/i.test(cleanEmail)) {
+    if (mode === "signup" && /@gmail\.co$/i.test(cleanEmail)) {
       setMsg("This Gmail address ends in @gmail.co, which is not the correct Gmail domain. Check whether it should end in @gmail.com, then try again.");
       return;
     }
-    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(cleanEmail)) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
       setMsg("Please enter a complete, valid email address.");
       return;
     }
