@@ -38,3 +38,9 @@
 .business-empty{grid-column:1/-1;text-align:center;background:#f5f7f2;border-radius:10px;padding:30px;color:var(--muted);font-size:12px}
 @media(max-width:850px){.business-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.business-search{grid-template-columns:1fr 1fr}.business-query{grid-column:1/-1}}
 @media(max-width:620px){.business-grid{grid-template-columns:1fr}.business-search{grid-template-columns:1fr}.business-query{grid-column:auto}.business-count{white-space:normal}}
+
+
+/* Direct provider contact actions on local service listings. */
+.listing-contact{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.listing-contact a{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 13px;border:1px solid #d9e3dc;border-radius:999px;text-decoration:none;font-weight:700;font-size:13px;color:#176b43;background:#f3faf5}
+.listing-contact a:hover{background:#e5f4e9}
