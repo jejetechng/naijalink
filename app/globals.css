@@ -228,3 +228,10 @@ body{background:#fbfaf6}
 .auth-confirm-hint{font-size:13px;line-height:1.65;color:#365844;background:#eff7ef;border-left:4px solid #087b4b;border-radius:7px;padding:12px 13px;margin:14px 0 0}
 .auth-notice{display:block!important;margin-top:13px!important;padding:14px!important;border-radius:9px;background:#fff6df;color:#4b3a12!important;font-size:14px!important;line-height:1.65!important;white-space:normal}
 @media(max-width:620px){.auth-panel{width:100%;padding:17px}.auth-tab{min-height:50px;font-size:13px}.auth-label input{font-size:16px!important}.auth-confirm-hint,.auth-notice{font-size:13px!important}}
+
+
+/* Clear next step after account confirmation email is sent */
+.auth-email-actions{margin-top:12px}
+.auth-gmail-button{display:flex;width:100%;min-height:50px;align-items:center;justify-content:center;margin-top:0;font-weight:800;text-decoration:none}
+.auth-email-actions p{margin:9px 2px 0;color:#52665a;font-size:12px;line-height:1.55}
+.auth-gmail-button:focus-visible{outline:3px solid #f2a34a;outline-offset:3px}
