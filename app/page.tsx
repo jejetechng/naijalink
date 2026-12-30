@@ -110,6 +110,7 @@ export default function Home() {
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
   const [authMode, setAuthMode] = useState<"login" | "signup">("login");
+  const [confirmationSent, setConfirmationSent] = useState(false);
   const [mobileMenu, setMobileMenu] = useState(false);
   const [showAllJobs, setShowAllJobs] = useState(false);
   const [showAllBusinesses, setShowAllBusinesses] = useState(false);
@@ -154,6 +155,7 @@ export default function Home() {
 
   async function auth(mode: "signup" | "login") {
     if (!db) return;
+    setConfirmationSent(false);
     setBusy(true);
     const result = mode === "signup"
       ? await db.auth.signUp({ email, password })
@@ -164,7 +166,8 @@ export default function Home() {
     if (result.error) {
       setMsg(result.error.message);
     } else if (mode === "signup" && !result.data?.session) {
-      setMsg("Your account details have been submitted. Please open your inbox, find the NaijaLink confirmation email, and tap the confirmation link. If you cannot see it, check Spam or Junk. After confirming, return to NaijaLink and sign in.");
+      setConfirmationSent(true);
+      setMsg("Your confirmation email has been sent. Open your inbox and tap the confirmation link from NaijaLink. If you do not see it, check Spam or Junk.");
     } else {
       setMsg(mode === "signup" ? "Your account has been created and you are signed in." : "You are signed in.");
     }
@@ -356,15 +359,16 @@ export default function Home() {
         </div>
         {user ? <button className="button button-light auth-action" onClick={() => db.auth.signOut()}>Sign out</button> : <div className="auth-panel">
           <div className="auth-tabs" role="group" aria-label="Choose account action">
-            <button type="button" className={authMode === "login" ? "auth-tab active" : "auth-tab"} aria-pressed={authMode === "login"} onClick={() => { setAuthMode("login"); setMsg(""); }}>Sign in</button>
-            <button type="button" className={authMode === "signup" ? "auth-tab active" : "auth-tab"} aria-pressed={authMode === "signup"} onClick={() => { setAuthMode("signup"); setMsg(""); }}>Create account</button>
+            <button type="button" className={authMode === "login" ? "auth-tab active" : "auth-tab"} aria-pressed={authMode === "login"} onClick={() => { setAuthMode("login"); setMsg(""); setConfirmationSent(false); }}>Sign in</button>
+            <button type="button" className={authMode === "signup" ? "auth-tab active" : "auth-tab"} aria-pressed={authMode === "signup"} onClick={() => { setAuthMode("signup"); setMsg(""); setConfirmationSent(false); }}>Create account</button>
           </div>
           <p className="auth-intro">{authMode === "signup" ? "New to NaijaLink? Create your free account below." : "Welcome back. Enter your details to access your account."}</p>
           <label className="auth-label">Email address<input type="email" autoComplete="email" placeholder="you@example.com" value={email} onChange={e => setEmail(e.target.value)} /></label>
           <label className="auth-label">Password<input type="password" autoComplete={authMode === "signup" ? "new-password" : "current-password"} placeholder="Enter your password" value={password} onChange={e => setPassword(e.target.value)} /></label>
           <button type="button" className="button button-primary auth-submit" onClick={() => auth(authMode)} disabled={busy}>{busy ? "Please wait…" : authMode === "signup" ? "Create my account →" : "Sign in →"}</button>
-          {authMode === "signup" && <p className="auth-confirm-hint">After creating your account, check your email and tap the NaijaLink confirmation link. Also check Spam or Junk if it is not in your inbox.</p>}
+          {authMode === "signup" && <p className="auth-confirm-hint">After creating your account, open your email app and look for a message from NaijaLink. Tap its confirmation link to activate your account.</p>}
           {msg && <div className="notice auth-notice" role="status" aria-live="polite">{msg}</div>}
+          {confirmationSent && <div className="auth-email-actions"><a className="button button-primary auth-gmail-button" href="https://mail.google.com/mail/u/0/#inbox" target="_blank" rel="noopener noreferrer">Open Gmail ↗</a><p>If you use another email app, open that app instead. After confirming, return here and sign in.</p></div>}
         </div>}
       </section>
 
