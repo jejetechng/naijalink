@@ -235,3 +235,7 @@ body{background:#fbfaf6}
 .auth-gmail-button{display:flex;width:100%;min-height:50px;align-items:center;justify-content:center;margin-top:0;font-weight:800;text-decoration:none}
 .auth-email-actions p{margin:9px 2px 0;color:#52665a;font-size:12px;line-height:1.55}
 .auth-gmail-button:focus-visible{outline:3px solid #f2a34a;outline-offset:3px}
+
+
+/* Clear red notice when signup email sending is rate limited */
+.auth-rate-limit{background:#fff0f0!important;border:1px solid #f2b8b8!important;color:#a51d1d!important}
