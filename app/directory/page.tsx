@@ -38,26 +38,31 @@ export default function DirectoryPage() {
     }
 
     const db = createClient(url, key);
-    db.from("businesses")
-      .select("source_record_id,name,category,city,state,address,phone,description,website_url")
-      .eq("is_published", true)
-      .eq("verification_status", "verified")
-      .order("name")
-      .limit(1000)
-      .then(({ data: rows, error: queryError }) => {
+    const loadBusinesses = async () => {
+      try {
+        const { data: rows, error: queryError } = await db
+          .from("businesses")
+          .select("source_record_id,name,category,city,state,address,phone,description,website_url")
+          .eq("is_published", true)
+          .eq("verification_status", "verified")
+          .order("name")
+          .limit(1000);
+
         if (queryError) {
           console.error("NaijaLink directory query failed:", queryError);
           setError(queryError.message);
         } else {
           setData((rows || []) as Business[]);
         }
-        setLoading(false);
-      })
-      .catch((cause: unknown) => {
+      } catch (cause: unknown) {
         console.error("NaijaLink directory request failed:", cause);
         setError(cause instanceof Error ? cause.message : "Unknown request error");
+      } finally {
         setLoading(false);
-      });
+      }
+    };
+
+    void loadBusinesses();
   }, []);
 
   const cats = useMemo(() => [...new Set(data.map(x => x.category).filter(Boolean))].sort(), [data]);
