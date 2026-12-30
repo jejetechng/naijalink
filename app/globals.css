@@ -102,3 +102,26 @@
 .categories-section{padding-top:55px;padding-bottom:45px}
 .listings-section{padding-top:55px;padding-bottom:55px}
 @media(max-width:760px){.directory-choice-grid{grid-template-columns:1fr}.directory-choice{min-height:130px}.publish-options{grid-template-columns:1fr;padding:35px 20px}.publish-options>div{padding-right:0}.publish-option{min-height:125px}.section-heading-actions{align-items:flex-start;flex-direction:column;gap:8px}}
+
+
+/* Small visual polish: warmer accents and gentle interaction states */
+.directory-choice,.publish-option,.business-card,.job-directory-card,.listing-card{
+  transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease;
+}
+.directory-choice:hover,.publish-option:hover,.business-card:hover,.job-directory-card:hover,.listing-card:hover{
+  transform:translateY(-3px);
+  box-shadow:0 14px 30px rgba(20,55,35,.09);
+  border-color:#a8cdb2;
+}
+.directory-choice:nth-child(2){background:linear-gradient(145deg,#fff 72%,#f1edff)}
+.directory-choice:nth-child(3){background:linear-gradient(145deg,#fff 72%,#fff4e8)}
+.directory-choice:nth-child(1){background:linear-gradient(145deg,#fff 72%,#eaf5ed)}
+.publish-option{background:linear-gradient(145deg,#fff 70%,#f0f6ef)}
+.job-publish{background:linear-gradient(145deg,#fff 70%,#fff3e3)}
+.nav-cta,.button,.job-apply,.business-actions a,.listing-contact a{
+  transition:background .18s ease,transform .18s ease,box-shadow .18s ease;
+}
+.nav-cta:hover,.button:hover,.job-apply:hover{
+  transform:translateY(-1px);
+  box-shadow:0 6px 14px rgba(7,61,44,.14);
+}
