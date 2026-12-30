@@ -278,6 +278,7 @@ export default function Home() {
           <a className="directory-choice" href="#jobs"><span>💼</span><strong>Jobs</strong><small>Find your next opportunity</small><b>Explore jobs →</b></a>
           <a className="directory-choice" href="#businesses"><span>🏢</span><strong>Businesses</strong><small>Discover Nigerian businesses</small><b>Explore businesses →</b></a>
           <a className="directory-choice" href="#explore" onClick={() => setFilter("service")}><span>🛠️</span><strong>Services</strong><small>Find skilled local providers</small><b>Explore services →</b></a>
+          <a className="directory-choice" href="/marketplace"><span>🛍️</span><strong>Marketplace</strong><small>Discover products and local shops</small><b>Explore marketplace →</b></a>
         </div>
       </section>
       <section className="publish-options">
