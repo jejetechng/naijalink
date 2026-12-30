@@ -21,7 +21,7 @@ export default function MarketplacePage(){
  const [showShopForm,setShowShopForm]=useState(false);
  const [showProductForm,setShowProductForm]=useState(false);
  const [shopForm,setShopForm]=useState({shop_name:"",owner_name:"",description:"",phone:"",whatsapp_phone:"",email:"",address:"",city:"",state:"Lagos",opening_hours:"",logo_url:""});
- const [productForm,setProductForm]=useState({product_name:"",description:"",category:"",price:"",image_url:"",availability:"In stock"});
+ const [productForm,setProductForm]=useState({product_name:"",description:"",category:"",price:"",image_url:"",availability:"In stock"});\n const [shopPhoto,setShopPhoto]=useState<File|null>(null);\n const [productPhoto,setProductPhoto]=useState<File|null>(null);
 
  async function load(client:SupabaseClient,uid?:string){
    const [{data:shopData},{data:productData}] = await Promise.all([
@@ -39,22 +39,40 @@ export default function MarketplacePage(){
    const {data:listener}=client.auth.onAuthStateChange((_event,session)=>{setUser(session?.user??null);void load(client,session?.user?.id);});
    return ()=>listener.subscription.unsubscribe();
  },[]);
+ async function uploadImage(file:File,folder:"shops"|"products"){
+   if(!db||!user)throw new Error("Please sign in before uploading an image.");
+   if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error("Choose a JPG, PNG or WebP image.");
+   if(file.size>5*1024*1024)throw new Error("Each image must be 5 MB or smaller.");
+   const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
+   const path=`${user.id}/${folder}/${crypto.randomUUID()}.${ext}`;
+   const {error}=await db.storage.from("marketplace-images").upload(path,file,{contentType:file.type,upsert:false});
+   if(error)throw error;
+   return db.storage.from("marketplace-images").getPublicUrl(path).data.publicUrl;
+ }
  const changeShop=(key:string,value:string)=>setShopForm(old=>({...old,[key]:value}));
  const changeProduct=(key:string,value:string)=>setProductForm(old=>({...old,[key]:value}));
 
  async function saveShop(e:FormEvent){
    e.preventDefault();if(!db||!user)return setMessage("Please sign in to create your shop.");
    setBusy(true);setMessage("");
-   const payload={owner_id:user.id,...shopForm,owner_name:shopForm.owner_name||null,description:shopForm.description||null,whatsapp_phone:shopForm.whatsapp_phone||null,email:shopForm.email||null,opening_hours:shopForm.opening_hours||null,logo_url:shopForm.logo_url||null};
-   const {data,error}=await db.from("shop_profiles").upsert(payload,{onConflict:"owner_id"}).select("*").single();
-   if(error)setMessage(error.message);else{setShop(data as Shop);setShowShopForm(false);setMessage("Your shop details have been saved and published.");await load(db,user.id);}
+   try{
+    const logoUrl=shopPhoto?await uploadImage(shopPhoto,"shops"):shopForm.logo_url||null;
+    const payload={owner_id:user.id,...shopForm,owner_name:shopForm.owner_name||null,description:shopForm.description||null,whatsapp_phone:shopForm.whatsapp_phone||null,email:shopForm.email||null,opening_hours:shopForm.opening_hours||null,logo_url:logoUrl};
+    const {data,error}=await db.from("shop_profiles").upsert(payload,{onConflict:"owner_id"}).select("*").single();
+    if(error)throw error;
+    setShop(data as Shop);setShopPhoto(null);setShowShopForm(false);setMessage("Your shop details have been saved and published.");await load(db,user.id);
+   }catch(error:any){setMessage(error.message||"Could not upload the shop photo.");}
    setBusy(false);
  }
  async function addProduct(e:FormEvent){
    e.preventDefault();if(!db||!user||!shop)return setMessage("Create your shop profile first.");
    setBusy(true);setMessage("");
-   const {error}=await db.from("shop_products").insert({shop_id:shop.id,owner_id:user.id,product_name:productForm.product_name,description:productForm.description||null,category:productForm.category||null,price:Number(productForm.price),image_url:productForm.image_url||null,availability:productForm.availability});
-   if(error)setMessage(error.message);else{setProductForm({product_name:"",description:"",category:"",price:"",image_url:"",availability:"In stock"});setShowProductForm(false);setMessage("Product added to your shop.");await load(db,user.id);}
+   try{
+    const imageUrl=productPhoto?await uploadImage(productPhoto,"products"):null;
+    const {error}=await db.from("shop_products").insert({shop_id:shop.id,owner_id:user.id,product_name:productForm.product_name,description:productForm.description||null,category:productForm.category||null,price:Number(productForm.price),image_url:imageUrl,availability:productForm.availability});
+    if(error)throw error;
+    setProductForm({product_name:"",description:"",category:"",price:"",image_url:"",availability:"In stock"});setProductPhoto(null);setShowProductForm(false);setMessage("Product added to your shop.");await load(db,user.id);
+   }catch(error:any){setMessage(error.message||"Could not upload the product photo.");}
    setBusy(false);
  }
  async function toggleProduct(p:Product){
@@ -89,7 +107,7 @@ export default function MarketplacePage(){
      <Field label="City / area *"><input required value={shopForm.city} onChange={e=>changeShop("city",e.target.value)} placeholder="e.g. Ikorodu" /></Field>
      <Field label="Full shop address *"><input required value={shopForm.address} onChange={e=>changeShop("address",e.target.value)} /></Field>
      <Field label="Opening hours"><input value={shopForm.opening_hours} onChange={e=>changeShop("opening_hours",e.target.value)} placeholder="e.g. Mon–Sat, 8am–6pm" /></Field>
-     <Field label="Shop logo/photo URL"><input type="url" value={shopForm.logo_url} onChange={e=>changeShop("logo_url",e.target.value)} placeholder="https://..." /></Field>
+     <Field label="Shop logo/photo (JPG, PNG or WebP; max 5 MB)"><input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setShopPhoto(e.target.files?.[0]||null)} /></Field>
      <Field label="About the shop" wide><textarea value={shopForm.description} onChange={e=>changeShop("description",e.target.value)} rows={3}/></Field>
      <button disabled={busy} style={btn}>{busy?"Saving…":"Save and publish shop"}</button><button type="button" onClick={()=>setShowShopForm(false)} style={secondary}>Cancel</button>
     </form>}
@@ -98,7 +116,7 @@ export default function MarketplacePage(){
      <Field label="Price in naira *"><input required type="number" min="0" step="0.01" value={productForm.price} onChange={e=>changeProduct("price",e.target.value)} /></Field>
      <Field label="Category"><input value={productForm.category} onChange={e=>changeProduct("category",e.target.value)} placeholder="e.g. Groceries, Fashion, Electronics" /></Field>
      <Field label="Availability"><select value={productForm.availability} onChange={e=>changeProduct("availability",e.target.value)}><option>In stock</option><option>Out of stock</option><option>Made to order</option></select></Field>
-     <Field label="Product image URL"><input type="url" value={productForm.image_url} onChange={e=>changeProduct("image_url",e.target.value)} placeholder="https://..." /></Field>
+     <Field label="Product photo (JPG, PNG or WebP; max 5 MB)"><input required type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setProductPhoto(e.target.files?.[0]||null)} /></Field>
      <Field label="Description" wide><textarea rows={3} value={productForm.description} onChange={e=>changeProduct("description",e.target.value)} /></Field>
      <button disabled={busy} style={btn}>{busy?"Adding…":"Publish product"}</button><button type="button" onClick={()=>setShowProductForm(false)} style={secondary}>Cancel</button>
     </form>}
@@ -113,7 +131,7 @@ export default function MarketplacePage(){
     </article>)}
    </div>
    {visible.length===0&&<div style={{background:"white",padding:30,textAlign:"center",borderRadius:12}}>No products have been listed yet. Shop owners can sign in and add their first product.</div>}
-   <p style={{fontSize:12,color:"#65746b",marginTop:28,lineHeight:1.6}}>NaijaLink helps customers discover shops and contact sellers. Product details, prices and availability are supplied by shop owners. Confirm details directly with the seller before making a purchase. NaijaLink does not process payments in this first release.</p>
+   <p style={{fontSize:12,color:"#65746b",marginTop:28,lineHeight:1.6}}>NaijaLink helps customers discover shops and contact sellers. Shop and product photos are uploaded directly by shop owners. Product details, prices and availability are supplied by shop owners. Confirm details directly with the seller before making a purchase. NaijaLink does not process payments in this first release.</p>
   </section>
  </main>;
 }
