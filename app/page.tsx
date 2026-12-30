@@ -173,7 +173,15 @@ export default function Home() {
       await db.rpc("naijalink_log_sign_in");
     }
     if (result.error) {
-      setMsg(result.error.message);
+      const errorText = result.error.message.toLowerCase();
+      const isEmailRateLimit = mode === "signup" && (
+        result.error.status === 429 ||
+        errorText.includes("email rate limit") ||
+        errorText.includes("rate limit exceeded")
+      );
+      setMsg(isEmailRateLimit
+        ? "Email limit reached. We've temporarily reached our email sending limit. Please try again in about one hour."
+        : result.error.message);
     } else if (mode === "signup" && !result.data?.session) {
       setConfirmationSent(true);
       setMsg("Your confirmation email has been sent. Open your inbox and tap the confirmation link from NaijaLink. If you do not see it, check Spam or Junk.");
@@ -376,7 +384,7 @@ export default function Home() {
           <label className="auth-label">Password<input type="password" autoComplete={authMode === "signup" ? "new-password" : "current-password"} placeholder="Enter your password" value={password} onChange={e => setPassword(e.target.value)} /></label>
           <button type="button" className="button button-primary auth-submit" onClick={() => auth(authMode)} disabled={busy}>{busy ? "Please wait…" : authMode === "signup" ? "Create my account →" : "Sign in →"}</button>
           {authMode === "signup" && <p className="auth-confirm-hint">After creating your account, open your email app and look for a message from NaijaLink. Tap its confirmation link to activate your account.</p>}
-          {msg && <div className="notice auth-notice" role="status" aria-live="polite">{msg}</div>}
+          {msg && <div className={msg.startsWith("Email limit reached.") ? "notice auth-notice auth-rate-limit" : "notice auth-notice"} role="status" aria-live="polite">{msg}</div>}
           {authMode === "signup" && <div className="auth-email-actions"><a className="button button-primary auth-gmail-button" href="https://mail.google.com/mail/u/0/#inbox" target="_blank" rel="noopener noreferrer">Open Gmail ↗</a><p>{confirmationSent ? "Check the inbox for the exact email address you entered. If you use another email app, open that app instead. After confirming, return here and sign in." : "After NaijaLink confirms that your email was sent, use this button to open Gmail and check the inbox for the address you entered."}</p></div>}
         </div>}
       </section>
