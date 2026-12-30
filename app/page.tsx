@@ -157,6 +157,9 @@ export default function Home() {
     const result = mode === "signup"
       ? await db.auth.signUp({ email, password })
       : await db.auth.signInWithPassword({ email, password });
+    if (!result.error && mode === "login" && result.data?.user) {
+      await db.rpc("naijalink_log_sign_in");
+    }
     setMsg(result.error?.message || (mode === "signup"
       ? "Account created. Check your email if confirmation is enabled."
       : "You are signed in."));
