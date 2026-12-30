@@ -3,6 +3,18 @@
 import { useEffect, useMemo, useState } from "react";
 import { createClient } from "@supabase/supabase-js";
 
+type Business = {
+  source_record_id: number;
+  name: string;
+  category: string | null;
+  city: string | null;
+  state: string | null;
+  address: string | null;
+  phone: string | null;
+  description: string | null;
+  website_url: string | null;
+};
+
 type Listing = {
   id: string;
   title: string;
@@ -45,6 +57,10 @@ export default function Home() {
   const [db, setDb] = useState<any>(null);
   const [user, setUser] = useState<any>(null);
   const [items, setItems] = useState<Listing[]>([]);
+  const [businesses, setBusinesses] = useState<Business[]>([]);
+  const [businessQuery, setBusinessQuery] = useState("");
+  const [businessCategory, setBusinessCategory] = useState("All categories");
+  const [businessState, setBusinessState] = useState("All states");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [title, setTitle] = useState("");
@@ -81,6 +97,15 @@ export default function Home() {
       setUser(session?.user ?? null);
     });
     loadListings(client);
+    async function loadBusinesses() {
+      const { data, error } = await client.from("businesses")
+        .select("source_record_id,name,category,city,state,address,phone,description,website_url")
+        .eq("is_published", true).eq("verification_status", "verified")
+        .order("name").limit(1000);
+      if (error) console.error("NaijaLink business search failed:", error.message);
+      else setBusinesses((data || []) as Business[]);
+    }
+    void loadBusinesses();
     return () => listener.subscription.unsubscribe();
   }, []);
 
@@ -147,7 +172,7 @@ export default function Home() {
           <a href="#jobs" onClick={() => { setFilter("job"); setMobileMenu(false); }}>Find Jobs</a>
           <a href="#categories" onClick={() => setMobileMenu(false)}>Categories</a>
           <a href="#how" onClick={() => setMobileMenu(false)}>How it works</a>
-          <a href="/directory" onClick={() => setMobileMenu(false)}>Business Directory</a>
+          <a href="#businesses" onClick={() => setMobileMenu(false)}>Find Businesses</a>
           <a className="nav-login" href="#account" onClick={() => setMobileMenu(false)}>{user ? "My Account" : "Sign in"}</a>
           <a className="nav-cta" href="#post" onClick={() => setMobileMenu(false)}>＋ Post a listing</a>
         </nav>
@@ -159,8 +184,8 @@ export default function Home() {
           <h1>Good people.<br /><em>Great services.</em><br />Right around you.</h1>
           <p>From the plumber down your street to your next big job opportunity — discover what you need, right here in Nigeria.</p>
           <div className="hero-actions">
-            <a className="button button-primary" href="#explore">Explore services <span>→</span></a>
-            <a className="button button-light" href="#jobs">Find a job</a>
+            <a className="button button-primary" href="#businesses">Find a business <span>→</span></a>
+            <a className="button button-light" href="#explore">Explore services</a>
           </div>
           <div className="hero-proof"><span>🇳🇬</span><div><strong>Built for Nigerians</strong><small>Connecting local talent to local needs.</small></div></div>
         </div>
@@ -182,6 +207,36 @@ export default function Home() {
           <a className="button button-primary search-button" href="#explore">Search listings →</a>
         </div>
         <div className="popular-searches"><span>POPULAR:</span>{["Plumber", "Electrician", "Cleaning", "Mechanic", "Graphic designer"].map(x => <button key={x} onClick={() => { setQuery(x); setFilter("service"); }}>{x}</button>)}</div>
+      </section>
+
+      <section className="section business-section" id="businesses">
+        <div className="section-heading"><div><span className="eyebrow">BUSINESSES ACROSS NIGERIA</span><h2>Find a business<br className="desktop-break" /> that fits your needs.</h2><p className="section-subtitle">Search business names, categories and locations. No sign-in needed.</p></div><span className="business-count">{businesses.length.toLocaleString()} listed businesses</span></div>
+        <div className="business-search">
+          <label className="business-query"><span>⌕</span><input value={businessQuery} onChange={e => setBusinessQuery(e.target.value)} placeholder="Search a business, e.g. supermarket, pharmacy..." aria-label="Search businesses" /></label>
+          <select value={businessCategory} onChange={e => setBusinessCategory(e.target.value)} aria-label="Filter businesses by category"><option>All categories</option>{[...new Set(businesses.map(b => b.category).filter((x): x is string => Boolean(x)))].sort().map(c => <option key={c}>{c}</option>)}</select>
+          <select value={businessState} onChange={e => setBusinessState(e.target.value)} aria-label="Filter businesses by state">{states.map(st => <option key={st}>{st}</option>)}</select>
+        </div>
+        <div className="business-grid">
+          {businesses.filter(b => {
+            const q = businessQuery.trim().toLowerCase();
+            const searchable = [b.name,b.category,b.city,b.state,b.address,b.description].filter(Boolean).join(" ").toLowerCase();
+            return (!q || searchable.includes(q)) && (businessCategory === "All categories" || b.category === businessCategory) && (businessState === "All states" || b.state === businessState);
+          }).slice(0, 60).map(b => {
+            const category = (b.category || "Business").toLowerCase();
+            const visual = category.includes("food") || category.includes("restaurant") || category.includes("cater") ? "🍽️" : category.includes("pharmacy") || category.includes("health") ? "⚕️" : category.includes("supermarket") || category.includes("store") ? "🛍️" : category.includes("electronic") || category.includes("tech") ? "💻" : category.includes("hotel") ? "🏨" : category.includes("school") || category.includes("education") ? "📚" : category.includes("salon") || category.includes("beauty") ? "✨" : "🏬";
+            const summary = b.category ? (b.name.toLowerCase().includes(b.category.toLowerCase()) ? `Listed under ${b.category} in ${[b.city,b.state].filter(Boolean).join(", ") || "Nigeria"}.` : `${b.name} is listed as a ${b.category.toLowerCase()} business in ${[b.city,b.state].filter(Boolean).join(", ") || "Nigeria"}.`) : `${b.name} is listed on NaijaLink. Contact the business to confirm its products and services.`;
+            return <article className="business-card" key={b.source_record_id}>
+              <div className="business-art" aria-label={`Illustration for ${b.category || "business"} category`}><span>{visual}</span><small>{b.category || "LOCAL BUSINESS"}</small></div>
+              <div className="business-card-body"><span className="business-pill">{b.category || "Business"}</span><h3>{b.name}</h3><p className="business-place">⌖ {[b.city,b.state].filter(Boolean).join(", ") || "Nigeria"}</p><p className="business-summary">{summary}</p>
+                {b.address && <p className="business-address">{b.address}</p>}
+                <div className="business-actions">{b.phone && <a href={`tel:${b.phone}`}>☎ Call business</a>}{b.website_url && <a href={b.website_url.startsWith("http") ? b.website_url : `https://${b.website_url}`} target="_blank" rel="noreferrer">Visit website ↗</a>}</div>
+              </div>
+            </article>;
+          })}
+          {businesses.length === 0 && <div className="business-empty">Business listings are loading or temporarily unavailable. Please try again shortly.</div>}
+          {businesses.length > 0 && businesses.filter(b => { const q=businessQuery.trim().toLowerCase(); const t=[b.name,b.category,b.city,b.state,b.address,b.description].filter(Boolean).join(" ").toLowerCase(); return (!q || t.includes(q)) && (businessCategory==="All categories" || b.category===businessCategory) && (businessState==="All states" || b.state===businessState); }).length === 0 && <div className="business-empty">No businesses match that search. Try another name, category or state.</div>}
+        </div>
+        <p className="business-note">Showing up to 60 matching businesses. Business category artwork is illustrative, not a photograph of the actual shop or its products.</p>
       </section>
 
       <section className="section categories-section" id="categories">
