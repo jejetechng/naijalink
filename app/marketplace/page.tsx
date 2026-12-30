@@ -55,16 +55,24 @@ export default function MarketplacePage(){
  async function saveShop(e:FormEvent){
    e.preventDefault();if(!db||!user)return setMessage("Please sign in to create your shop.");
    setBusy(true);setMessage("");
-   const payload={owner_id:user.id,...shopForm,owner_name:shopForm.owner_name||null,description:shopForm.description||null,whatsapp_phone:shopForm.whatsapp_phone||null,email:shopForm.email||null,opening_hours:shopForm.opening_hours||null,logo_url:shopForm.logo_url||null};
-   const {data,error}=await db.from("shop_profiles").upsert(payload,{onConflict:"owner_id"}).select("*").single();
-   if(error)setMessage(error.message);else{setShop(data as Shop);setShowShopForm(false);setMessage("Your shop details have been saved and published.");await load(db,user.id);}
+   try{
+    const logoUrl=shopPhoto?await uploadImage(shopPhoto,"shops"):shopForm.logo_url||null;
+    const payload={owner_id:user.id,...shopForm,owner_name:shopForm.owner_name||null,description:shopForm.description||null,whatsapp_phone:shopForm.whatsapp_phone||null,email:shopForm.email||null,opening_hours:shopForm.opening_hours||null,logo_url:logoUrl};
+    const {data,error}=await db.from("shop_profiles").upsert(payload,{onConflict:"owner_id"}).select("*").single();
+    if(error)throw error;
+    setShop(data as Shop);setShopPhoto(null);setShowShopForm(false);setMessage("Your shop details have been saved and published.");await load(db,user.id);
+   }catch(error:any){setMessage(error.message||"Could not upload the shop photo.");}
    setBusy(false);
  }
  async function addProduct(e:FormEvent){
    e.preventDefault();if(!db||!user||!shop)return setMessage("Create your shop profile first.");
    setBusy(true);setMessage("");
-   const {error}=await db.from("shop_products").insert({shop_id:shop.id,owner_id:user.id,product_name:productForm.product_name,description:productForm.description||null,category:productForm.category||null,price:Number(productForm.price),image_url:productForm.image_url||null,availability:productForm.availability});
-   if(error)setMessage(error.message);else{setProductForm({product_name:"",description:"",category:"",price:"",image_url:"",availability:"In stock"});setShowProductForm(false);setMessage("Product added to your shop.");await load(db,user.id);}
+   try{
+    const imageUrl=productPhoto?await uploadImage(productPhoto,"products"):null;
+    const {error}=await db.from("shop_products").insert({shop_id:shop.id,owner_id:user.id,product_name:productForm.product_name,description:productForm.description||null,category:productForm.category||null,price:Number(productForm.price),image_url:imageUrl,availability:productForm.availability});
+    if(error)throw error;
+    setProductForm({product_name:"",description:"",category:"",price:"",image_url:"",availability:"In stock"});setProductPhoto(null);setShowProductForm(false);setMessage("Product added to your shop.");await load(db,user.id);
+   }catch(error:any){setMessage(error.message||"Could not upload the product photo.");}
    setBusy(false);
  }
  async function toggleProduct(p:Product){
