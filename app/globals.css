@@ -79,3 +79,133 @@
 .job-extra-details p{margin:3px 0;line-height:1.6;white-space:pre-wrap}
 .job-contact-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:5px}
 .job-contact-actions a{display:inline-flex;padding:8px 10px;border-radius:6px;background:#e8f4e9;color:#087b4b;font-size:10px;font-weight:800}
+
+
+/* Cleaner homepage hierarchy and clear publish paths */
+.section-heading-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.directory-choice-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.directory-choice,.publish-option{display:flex;flex-direction:column;align-items:flex-start;text-decoration:none;background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;min-height:170px;box-shadow:0 8px 24px #102c1708;transition:transform .18s,border-color .18s}
+.directory-choice:hover,.publish-option:hover{transform:translateY(-3px);border-color:#8ab99a}
+.directory-choice>span,.publish-option>span{font-size:30px;margin-bottom:15px}
+.directory-choice strong,.publish-option strong{font:800 19px Manrope;color:var(--deep)}
+.directory-choice small,.publish-option small{font-size:11px;color:var(--muted);margin-top:6px}
+.directory-choice b,.publish-option b{font-size:11px;color:var(--green);margin-top:auto;padding-top:17px}
+.publish-options{padding:38px max(8vw,24px);background:#f1f6ef;display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:15px;align-items:stretch}
+.publish-options>div{align-self:center;padding-right:18px}
+.publish-options h2{font:800 clamp(23px,3vw,32px)/1.15 Manrope;letter-spacing:-1px;margin:10px 0}
+.publish-options p{font-size:11px;line-height:1.6;color:var(--muted)}
+.publish-option{min-height:145px}
+.job-publish{border-color:#f0d5a9}
+.job-publish>b{color:#a66513}
+.jobs-directory{padding-top:55px;padding-bottom:55px}
+.business-section{padding-top:55px;padding-bottom:55px}
+.categories-section{padding-top:55px;padding-bottom:45px}
+.listings-section{padding-top:55px;padding-bottom:55px}
+@media(max-width:760px){.directory-choice-grid{grid-template-columns:1fr}.directory-choice{min-height:130px}.publish-options{grid-template-columns:1fr;padding:35px 20px}.publish-options>div{padding-right:0}.publish-option{min-height:125px}.section-heading-actions{align-items:flex-start;flex-direction:column;gap:8px}}
+
+
+/* Small visual polish: warmer accents and gentle interaction states */
+.directory-choice,.publish-option,.business-card,.job-directory-card,.listing-card{
+  transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease;
+}
+.directory-choice:hover,.publish-option:hover,.business-card:hover,.job-directory-card:hover,.listing-card:hover{
+  transform:translateY(-3px);
+  box-shadow:0 14px 30px rgba(20,55,35,.09);
+  border-color:#a8cdb2;
+}
+.directory-choice:nth-child(2){background:linear-gradient(145deg,#fff 72%,#f1edff)}
+.directory-choice:nth-child(3){background:linear-gradient(145deg,#fff 72%,#fff4e8)}
+.directory-choice:nth-child(1){background:linear-gradient(145deg,#fff 72%,#eaf5ed)}
+.publish-option{background:linear-gradient(145deg,#fff 70%,#f0f6ef)}
+.job-publish{background:linear-gradient(145deg,#fff 70%,#fff3e3)}
+.nav-cta,.button,.job-apply,.business-actions a,.listing-contact a{
+  transition:background .18s ease,transform .18s ease,box-shadow .18s ease;
+}
+.nav-cta:hover,.button:hover,.job-apply:hover{
+  transform:translateY(-1px);
+  box-shadow:0 6px 14px rgba(7,61,44,.14);
+}
+
+
+/* NaijaLink visual refresh: colourful, confident, and still easy to scan.
+   This changes presentation only; homepage section order and functionality stay intact. */
+:root{
+  --green:#087b4b;--deep:#073d2c;--lime:#d7f477;--orange:#f2a34a;
+  --ink:#15271f;--muted:#68776e;--cream:#fbfaf6;--line:#e6eae2;
+}
+body{background:#fbfaf6}
+.hero{
+  background:
+    radial-gradient(circle at 78% 18%,rgba(215,244,119,.18),transparent 28%),
+    radial-gradient(circle at 12% 95%,rgba(242,163,74,.13),transparent 30%),
+    linear-gradient(125deg,#062f23 0%,#07523a 58%,#087b4b 100%);
+}
+.hero:before{border:1px solid rgba(215,244,119,.18)}
+.hero-photo{border:7px solid rgba(255,255,255,.14);box-shadow:0 28px 70px rgba(0,0,0,.28)}
+.hero-stamp{box-shadow:0 12px 28px rgba(0,0,0,.18)}
+.search-panel{border-radius:0 0 18px 18px;box-shadow:0 18px 48px rgba(12,49,30,.10)}
+.search-icon{background:#e6f5e9}
+.search-button{border-radius:9px}
+.categories-section{background:linear-gradient(180deg,#fbfaf6,#f4f7ef)}
+.directory-choice-grid{gap:18px}
+.directory-choice{
+  min-height:190px;border-radius:18px;padding:24px;
+  box-shadow:0 10px 28px rgba(20,55,35,.055);
+  position:relative;overflow:hidden;
+}
+.directory-choice:after{
+  content:"";position:absolute;width:125px;height:125px;border-radius:50%;
+  right:-38px;bottom:-54px;background:rgba(255,255,255,.55);
+}
+.directory-choice:nth-child(1){background:linear-gradient(145deg,#e6f6eb,#ccebd6);border-color:#cce6d2}
+.directory-choice:nth-child(2){background:linear-gradient(145deg,#f0eaff,#ded3ff);border-color:#e0d7f5}
+.directory-choice:nth-child(3){background:linear-gradient(145deg,#fff0dc,#ffdfb4);border-color:#f3dfc6}
+.directory-choice>span{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:rgba(255,255,255,.72);font-size:27px;box-shadow:0 5px 14px rgba(40,50,30,.06)}
+.directory-choice strong{font-size:20px}
+.directory-choice small{color:#53645a;font-size:12px}
+.directory-choice b{position:relative;z-index:1}
+.publish-options{background:linear-gradient(115deg,#eaf5eb,#f4f0ff 58%,#fff1df);padding-top:44px;padding-bottom:44px}
+.publish-option{border-radius:16px;min-height:160px;padding:22px;background:rgba(255,255,255,.9);box-shadow:0 10px 25px rgba(20,55,35,.06)}
+.publish-option>span{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:#e6f5e9}
+.publish-option.job-publish>span{background:#fff0d9}
+.job-publish{border-color:#f1d7ae;background:linear-gradient(145deg,#fff,#fff3e2)}
+.jobs-directory{background:linear-gradient(180deg,#f0f6ef,#f7f8f3)}
+.business-section{background:#fff}
+.listings-section{background:linear-gradient(180deg,#f0f3ec,#f8f8f2)}
+.listing-card,.job-directory-card,.business-card{
+  border-radius:15px;box-shadow:0 9px 26px rgba(20,55,35,.055);
+}
+.listing-card{border-top:4px solid #9bcfa9}
+.listing-card:nth-child(3n+2){border-top-color:#c0a8ed}
+.listing-card:nth-child(3n){border-top-color:#f2bd75}
+.job-directory-card:nth-child(3n+2){background:linear-gradient(155deg,#fff,#f5f0ff)}
+.job-directory-card:nth-child(3n){background:linear-gradient(155deg,#fff,#fff5e8)}
+.business-art{background:linear-gradient(135deg,#dff3e5,#edf0ff 55%,#ffefd9)}
+.business-card:nth-child(3n+2) .business-art{background:linear-gradient(135deg,#eee7ff,#f8eaff 55%,#e7efff)}
+.business-card:nth-child(3n) .business-art{background:linear-gradient(135deg,#fff0d9,#ffe4d2 55%,#f8edce)}
+.business-pill{border-radius:20px}
+.listing-type,.job-badge{border-radius:20px}
+.jobs-banner{
+  background:radial-gradient(circle at 80% 30%,rgba(255,255,255,.24),transparent 25%),linear-gradient(110deg,#ed9d3c,#f6bd68);
+}
+.join-banner{background:radial-gradient(circle at 88% 15%,rgba(215,244,119,.2),transparent 25%),linear-gradient(110deg,#07583a,#087b4b)}
+.account-strip{background:linear-gradient(110deg,#062f23,#07523a)}
+.form-card{border-radius:16px;box-shadow:0 16px 40px rgba(20,55,35,.08)}
+.button,.nav-cta,.job-apply{border-radius:9px}
+.button-primary,.nav-cta{box-shadow:0 5px 14px rgba(8,123,75,.16)}
+.directory-choice,.publish-option,.business-card,.job-directory-card,.listing-card{
+  transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease;
+}
+.directory-choice:hover,.publish-option:hover,.business-card:hover,.job-directory-card:hover,.listing-card:hover{
+  transform:translateY(-5px);box-shadow:0 18px 38px rgba(20,55,35,.12);border-color:#9bcfa9;
+}
+.nav-cta:hover,.button:hover,.job-apply:hover{transform:translateY(-2px);box-shadow:0 9px 20px rgba(7,61,44,.18)}
+@media(max-width:620px){
+  .directory-choice{min-height:155px;padding:19px}
+  .directory-choice strong{font-size:18px}
+  .publish-options{background:linear-gradient(160deg,#eaf5eb,#f4f0ff 65%,#fff1df)}
+  .hero-photo{border-width:5px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;transition:none!important}
+}
