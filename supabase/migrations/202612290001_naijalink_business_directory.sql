@@ -40,7 +40,7 @@ create table if not exists public.directory_admins (user_id uuid primary key ref
 alter table public.directory_admins enable row level security;
 revoke all on public.directory_admins from anon, authenticated;
 create or replace function public.is_directory_admin()
-returns boolean language sql stable security definer set search_path=public as $
+returns boolean language sql stable security definer set search_path=public as $$
  select exists(select 1 from public.directory_admins where user_id=auth.uid());
 $$;
 revoke all on function public.is_directory_admin() from public;
