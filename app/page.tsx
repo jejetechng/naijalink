@@ -25,6 +25,10 @@ type Listing = {
   contact_phone?: string | null;
   whatsapp_phone?: string | null;
   created_at?: string;
+  employer_name?: string | null; employment_type?: string | null; salary_range?: string | null;
+  experience_level?: string | null; education_level?: string | null; application_email?: string | null;
+  application_phone?: string | null; application_whatsapp?: string | null; application_url?: string | null;
+  application_deadline?: string | null; requirements?: string | null; poster_role?: string | null;
 };
 
 const states = [
@@ -85,6 +89,19 @@ export default function Home() {
   const [location, setLocation] = useState("");
   const [contactPhone, setContactPhone] = useState("");
   const [whatsappPhone, setWhatsappPhone] = useState("");
+  const [employerName, setEmployerName] = useState("");
+  const [employmentType, setEmploymentType] = useState("Full-time");
+  const [salaryRange, setSalaryRange] = useState("");
+  const [experienceLevel, setExperienceLevel] = useState("Entry level");
+  const [educationLevel, setEducationLevel] = useState("");
+  const [applicationEmail, setApplicationEmail] = useState("");
+  const [applicationPhone, setApplicationPhone] = useState("");
+  const [applicationWhatsapp, setApplicationWhatsapp] = useState("");
+  const [applicationUrl, setApplicationUrl] = useState("");
+  const [applicationDeadline, setApplicationDeadline] = useState("");
+  const [requirements, setRequirements] = useState("");
+  const [posterRole, setPosterRole] = useState("Another employer or company");
+  const [permissionConfirmed, setPermissionConfirmed] = useState(false);
   const [kind, setKind] = useState<"service" | "job">("service");
   const [filter, setFilter] = useState("all");
   const [query, setQuery] = useState("");
@@ -149,8 +166,8 @@ export default function Home() {
       document.getElementById("account")?.scrollIntoView({ behavior: "smooth" });
       return;
     }
-    if (!title.trim() || !description.trim() || !location.trim() || (kind === "service" && !contactPhone.trim())) {
-      setMsg("Please complete the title, location and description.");
+    if (!title.trim() || !description.trim() || !location.trim() || (kind === "service" && !contactPhone.trim()) || (kind === "job" && (!employerName.trim() || (!applicationEmail.trim() && !applicationPhone.trim() && !applicationWhatsapp.trim() && !applicationUrl.trim()) || !permissionConfirmed))) {
+      setMsg(kind === "job" ? "Add the employer, at least one application contact or link, and confirm you have permission to advertise this vacancy." : "Please complete the title, location and description.");
       return;
     }
     setBusy(true);
@@ -158,12 +175,25 @@ export default function Home() {
       user_id: user.id, title: title.trim(), description: description.trim(),
       category, location: location.trim(), listing_type: kind, status: "published",
       contact_phone: kind === "service" ? contactPhone.trim() : null,
-      whatsapp_phone: kind === "service" ? (whatsappPhone.trim() || contactPhone.trim()) : null
+      whatsapp_phone: kind === "service" ? (whatsappPhone.trim() || contactPhone.trim()) : null,
+      employer_name: kind === "job" ? employerName.trim() : null,
+      employment_type: kind === "job" ? employmentType : null,
+      salary_range: kind === "job" ? salaryRange.trim() || null : null,
+      experience_level: kind === "job" ? experienceLevel : null,
+      education_level: kind === "job" ? educationLevel.trim() || null : null,
+      application_email: kind === "job" ? applicationEmail.trim() || null : null,
+      application_phone: kind === "job" ? applicationPhone.trim() || null : null,
+      application_whatsapp: kind === "job" ? applicationWhatsapp.trim() || null : null,
+      application_url: kind === "job" ? applicationUrl.trim() || null : null,
+      application_deadline: kind === "job" ? applicationDeadline || null : null,
+      requirements: kind === "job" ? requirements.trim() || null : null,
+      poster_role: kind === "job" ? posterRole : null
     });
     if (error) setMsg(error.message);
     else {
       setMsg("Your listing has been published.");
       setTitle(""); setDescription(""); setLocation(""); setContactPhone(""); setWhatsappPhone("");
+      setEmployerName(""); setSalaryRange(""); setEducationLevel(""); setApplicationEmail(""); setApplicationPhone(""); setApplicationWhatsapp(""); setApplicationUrl(""); setApplicationDeadline(""); setRequirements(""); setPermissionConfirmed(false);
       await loadListings(db);
     }
     setBusy(false);
@@ -284,7 +314,7 @@ export default function Home() {
       <section className="section listings-section" id="explore">
         <div className="section-heading"><div><span className="eyebrow">DISCOVER YOUR NEXT CONNECTION</span><h2>Explore Services</h2><p className="section-subtitle">Find local service providers shared by the community.</p></div><div className="filter-tabs"><button className="active" onClick={() => setFilter("service")}>Services</button><a href="#jobs">Explore Jobs ↗</a><a href="#businesses">Explore Businesses ↗</a></div></div>
         <div className="listing-grid">
-          {shown.length ? shown.map(item => <article className="listing-card" key={item.id}><div className="listing-card-top"><span className={item.listing_type === "job" ? "listing-type job-type" : "listing-type"}>{item.listing_type === "job" ? "JOB OPPORTUNITY" : "LOCAL SERVICE"}</span><span className="listing-category">{item.category}</span></div><h3>{item.title}</h3><p>{item.description}</p><div className="listing-location">⌖ {item.location}</div>{item.listing_type === "service" && (item.contact_phone || item.whatsapp_phone) && <div className="listing-contact">{item.contact_phone && <a href={`tel:${item.contact_phone}`}>☎ Call provider</a>}{(item.whatsapp_phone || item.contact_phone) && <a href={`https://wa.me/${(item.whatsapp_phone || item.contact_phone || "").replace(/\D/g, "").replace(/^0/, "234")}`} target="_blank" rel="noreferrer">☏ WhatsApp</a>}</div>}<div className="listing-card-footer"><span>Posted on NaijaLink</span><span className="listing-arrow">↗</span></div></article>) : <div className="empty-state"><span>🔎</span><h3>No matching listings just yet</h3><p>Try another search or location. New opportunities are added by the community.</p><button className="button button-primary" onClick={() => { setQuery(""); setSelectedState("All states"); setSelectedArea("All areas"); setFilter("all"); }}>Clear filters</button></div>}
+          {shown.length ? shown.map(item => <article className="listing-card" key={item.id}><div className="listing-card-top"><span className={item.listing_type === "job" ? "listing-type job-type" : "listing-type"}>{item.listing_type === "job" ? "JOB OPPORTUNITY" : "LOCAL SERVICE"}</span><span className="listing-category">{item.category}</span></div><h3>{item.title}</h3><p>{item.description}</p><div className="listing-location">⌖ {item.location}</div>{item.listing_type === "job" && <div className="job-extra-details"><strong>{item.employer_name || "Employer not specified"}</strong>{item.employment_type && <span>{item.employment_type}</span>}{item.salary_range && <span>{item.salary_range}</span>}{item.application_deadline && <span>Apply by: {item.application_deadline}</span>}{item.requirements && <p>{item.requirements}</p>}<div className="job-contact-actions">{item.application_email && <a href={`mailto:${item.application_email}`}>Email to apply</a>}{item.application_phone && <a href={`tel:${item.application_phone}`}>Call to apply</a>}{item.application_whatsapp && <a href={`https://wa.me/${item.application_whatsapp.replace(/\D/g, "").replace(/^0/, "234")}`} target="_blank" rel="noreferrer">WhatsApp</a>}{item.application_url && <a href={item.application_url} target="_blank" rel="noreferrer">Application link ↗</a>}</div></div>}{item.listing_type === "service" && (item.contact_phone || item.whatsapp_phone) && <div className="listing-contact">{item.contact_phone && <a href={`tel:${item.contact_phone}`}>☎ Call provider</a>}{(item.whatsapp_phone || item.contact_phone) && <a href={`https://wa.me/${(item.whatsapp_phone || item.contact_phone || "").replace(/\D/g, "").replace(/^0/, "234")}`} target="_blank" rel="noreferrer">☏ WhatsApp</a>}</div>}<div className="listing-card-footer"><span>Posted on NaijaLink</span><span className="listing-arrow">↗</span></div></article>) : <div className="empty-state"><span>🔎</span><h3>No matching listings just yet</h3><p>Try another search or location. New opportunities are added by the community.</p><button className="button button-primary" onClick={() => { setQuery(""); setSelectedState("All states"); setSelectedArea("All areas"); setFilter("all"); }}>Clear filters</button></div>}
         </div>
       </section>
 
@@ -294,7 +324,7 @@ export default function Home() {
 
       <section className="join-banner"><div><span className="eyebrow">YOUR COMMUNITY IS HERE</span><h2>Have a skill? Have a business?<br /><em>Let NaijaLink know.</em></h2><p>Create an account to publish a listing and reach people looking for what you offer.</p></div><a className="button button-dark" href="#post">Get started free →</a></section>
 
-      <section className="section account-section" id="post"><div className="account-copy"><span className="eyebrow">GROW WITH NAIJALINK</span><h2>Put what you do<br />on the map.</h2><p>Share a service or job opportunity with people across your community. Browsing is open to everyone; an account is only needed to publish.</p><div className="account-benefit">✓ Reach people searching in your area</div><div className="account-benefit">✓ Manage your published listings</div></div><div className="form-card"><h3>Publish a listing</h3><p className="form-help">Sign in first if you already have an account.</p><label>Listing type<select value={kind} onChange={e => setKind(e.target.value as "service" | "job")}><option value="service">Local service</option><option value="job">Job opportunity</option></select></label><label>Title<input value={title} onChange={e => setTitle(e.target.value)} placeholder="e.g. Experienced electrician" /></label><label>Category<input value={category} onChange={e => setCategory(e.target.value)} placeholder="e.g. Repairs & Maintenance" /></label><label>Location<input value={location} onChange={e => setLocation(e.target.value)} placeholder="e.g. Ikeja, Lagos" /></label>{kind === "service" && <><label>Contact phone number<input type="tel" value={contactPhone} onChange={e => setContactPhone(e.target.value)} placeholder="e.g. 08012345678" required /></label><label>WhatsApp number <small>(leave blank to use the phone number above)</small><input type="tel" value={whatsappPhone} onChange={e => setWhatsappPhone(e.target.value)} placeholder="e.g. 08012345678" /></label></>}<label>Description<textarea value={description} onChange={e => setDescription(e.target.value)} placeholder="Tell people what you offer..." /></label><button className="button button-primary form-submit" onClick={postListing} disabled={busy}>{busy ? "Please wait..." : "Publish listing →"}</button></div></section>
+      <section className="section account-section" id="post"><div className="account-copy"><span className="eyebrow">GROW WITH NAIJALINK</span><h2>Put what you do<br />on the map.</h2><p>Share a service or job opportunity with people across your community. Browsing is open to everyone; an account is only needed to publish.</p><div className="account-benefit">✓ Reach people searching in your area</div><div className="account-benefit">✓ Manage your published listings</div></div><div className="form-card"><h3>Publish a listing</h3><p className="form-help">Sign in first if you already have an account.</p><label>Listing type<select value={kind} onChange={e => setKind(e.target.value as "service" | "job")}><option value="service">Local service</option><option value="job">Job opportunity</option></select></label><label>Title<input value={title} onChange={e => setTitle(e.target.value)} placeholder="e.g. Experienced electrician" /></label><label>Category<input value={category} onChange={e => setCategory(e.target.value)} placeholder="e.g. Repairs & Maintenance" /></label><label>Location<input value={location} onChange={e => setLocation(e.target.value)} placeholder="e.g. Ikeja, Lagos" /></label>{kind === "service" && <><label>Contact phone number<input type="tel" value={contactPhone} onChange={e => setContactPhone(e.target.value)} placeholder="e.g. 08012345678" required /></label><label>WhatsApp number <small>(leave blank to use the phone number above)</small><input type="tel" value={whatsappPhone} onChange={e => setWhatsappPhone(e.target.value)} placeholder="e.g. 08012345678" /></label></>}{kind === "job" && <><div className="job-form-divider">JOB DETAILS</div><label>Employer or company name *<input value={employerName} onChange={e => setEmployerName(e.target.value)} placeholder="Who is hiring?" /></label><label>Who are you posting for?<select value={posterRole} onChange={e => setPosterRole(e.target.value)}><option>My company</option><option>Another employer or company</option><option>Recruitment agency</option><option>Individual employer</option></select></label><label>Employment type<select value={employmentType} onChange={e => setEmploymentType(e.target.value)}>{["Full-time","Part-time","Contract","Temporary","Internship","Graduate trainee","NYSC / Industrial attachment"].map(x => <option key={x}>{x}</option>)}</select></label><label>Salary or pay range (optional)<input value={salaryRange} onChange={e => setSalaryRange(e.target.value)} placeholder="e.g. ₦100,000–₦150,000 monthly or Negotiable" /></label><label>Experience level<select value={experienceLevel} onChange={e => setExperienceLevel(e.target.value)}>{["No experience required","Entry level","1–2 years","3–5 years","5+ years","Not specified"].map(x => <option key={x}>{x}</option>)}</select></label><label>Education or qualification (optional)<input value={educationLevel} onChange={e => setEducationLevel(e.target.value)} placeholder="e.g. SSCE, OND, HND, BSc" /></label><label>Requirements and skills (optional)<textarea value={requirements} onChange={e => setRequirements(e.target.value)} placeholder="List skills and qualifications applicants need." /></label><div className="job-form-divider">HOW TO APPLY</div><p className="form-help">Add at least one way for applicants to apply.</p><label>Application email<input type="email" value={applicationEmail} onChange={e => setApplicationEmail(e.target.value)} placeholder="recruitment@example.com" /></label><label>Application phone<input type="tel" value={applicationPhone} onChange={e => setApplicationPhone(e.target.value)} placeholder="Phone number for applicants" /></label><label>Application WhatsApp<input type="tel" value={applicationWhatsapp} onChange={e => setApplicationWhatsapp(e.target.value)} placeholder="WhatsApp number for applicants" /></label><label>Application website or link<input type="url" value={applicationUrl} onChange={e => setApplicationUrl(e.target.value)} placeholder="https://..." /></label><label>Application deadline<input type="date" value={applicationDeadline} onChange={e => setApplicationDeadline(e.target.value)} /></label><label className="permission-check"><input type="checkbox" checked={permissionConfirmed} onChange={e => setPermissionConfirmed(e.target.checked)} /> I confirm I have permission to advertise this vacancy and that the information is accurate.</label></>}<label>Description<textarea value={description} onChange={e => setDescription(e.target.value)} placeholder="Tell people what you offer..." /></label><button className="button button-primary form-submit" onClick={postListing} disabled={busy}>{busy ? "Please wait..." : "Publish listing →"}</button></div></section>
 
       <section className="account-strip" id="account"><div><span className="eyebrow">WELCOME TO THE COMMUNITY</span><h2>{user ? "You're part of NaijaLink." : "Already have an account?"}</h2><p>{user ? `Signed in as ${user.email}` : "Sign in or create an account to publish and manage your listings."}</p></div>{user ? <button className="button button-light" onClick={() => db.auth.signOut()}>Sign out</button> : <div className="auth-box"><input type="email" placeholder="Email address" value={email} onChange={e => setEmail(e.target.value)} /><input type="password" placeholder="Password" value={password} onChange={e => setPassword(e.target.value)} /><button className="button button-primary" onClick={() => auth("login")} disabled={busy}>Sign in</button><button className="auth-signup" onClick={() => auth("signup")} disabled={busy}>Create a new account</button></div>}{msg && <p className="notice" role="status">{msg}</p>}</section>
 
