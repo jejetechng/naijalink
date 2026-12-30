@@ -235,6 +235,7 @@ export default function Home() {
           <a href="#businesses" onClick={() => setMobileMenu(false)}>Businesses</a>
           <a href="#explore" onClick={() => { setFilter("service"); setMobileMenu(false); }}>Services</a>
           <a className="nav-login" href="#account" onClick={() => setMobileMenu(false)}>{user ? "My Account" : "Sign in"}</a>
+          {user?.email?.toLowerCase() === "jejelowosebastian05@gmail.com" && <a className="nav-cta" href="/admin" onClick={() => setMobileMenu(false)}>Admin Dashboard</a>}
           <a className="nav-cta" href="#post" onClick={() => setMobileMenu(false)}>＋ Publish</a>
         </nav>
       </header>
