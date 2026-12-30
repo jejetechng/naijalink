@@ -79,3 +79,26 @@
 .job-extra-details p{margin:3px 0;line-height:1.6;white-space:pre-wrap}
 .job-contact-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:5px}
 .job-contact-actions a{display:inline-flex;padding:8px 10px;border-radius:6px;background:#e8f4e9;color:#087b4b;font-size:10px;font-weight:800}
+
+
+/* Cleaner homepage hierarchy and clear publish paths */
+.section-heading-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.directory-choice-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.directory-choice,.publish-option{display:flex;flex-direction:column;align-items:flex-start;text-decoration:none;background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;min-height:170px;box-shadow:0 8px 24px #102c1708;transition:transform .18s,border-color .18s}
+.directory-choice:hover,.publish-option:hover{transform:translateY(-3px);border-color:#8ab99a}
+.directory-choice>span,.publish-option>span{font-size:30px;margin-bottom:15px}
+.directory-choice strong,.publish-option strong{font:800 19px Manrope;color:var(--deep)}
+.directory-choice small,.publish-option small{font-size:11px;color:var(--muted);margin-top:6px}
+.directory-choice b,.publish-option b{font-size:11px;color:var(--green);margin-top:auto;padding-top:17px}
+.publish-options{padding:38px max(8vw,24px);background:#f1f6ef;display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:15px;align-items:stretch}
+.publish-options>div{align-self:center;padding-right:18px}
+.publish-options h2{font:800 clamp(23px,3vw,32px)/1.15 Manrope;letter-spacing:-1px;margin:10px 0}
+.publish-options p{font-size:11px;line-height:1.6;color:var(--muted)}
+.publish-option{min-height:145px}
+.job-publish{border-color:#f0d5a9}
+.job-publish>b{color:#a66513}
+.jobs-directory{padding-top:55px;padding-bottom:55px}
+.business-section{padding-top:55px;padding-bottom:55px}
+.categories-section{padding-top:55px;padding-bottom:45px}
+.listings-section{padding-top:55px;padding-bottom:55px}
+@media(max-width:760px){.directory-choice-grid{grid-template-columns:1fr}.directory-choice{min-height:130px}.publish-options{grid-template-columns:1fr;padding:35px 20px}.publish-options>div{padding-right:0}.publish-option{min-height:125px}.section-heading-actions{align-items:flex-start;flex-direction:column;gap:8px}}
