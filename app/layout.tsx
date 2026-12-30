@@ -5,7 +5,7 @@ export const metadata = {
   title: "NaijaLink",
   description: "Find local services and job opportunities across Nigeria.",
   other: {
-    "biznaire-verify": "BZN-60C2609B",
+    "biznaire-verify": "BZN-3B929BF1",
   },
 };
 
