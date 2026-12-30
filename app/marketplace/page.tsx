@@ -21,7 +21,7 @@ export default function MarketplacePage(){
  const [showShopForm,setShowShopForm]=useState(false);
  const [showProductForm,setShowProductForm]=useState(false);
  const [shopForm,setShopForm]=useState({shop_name:"",owner_name:"",description:"",phone:"",whatsapp_phone:"",email:"",address:"",city:"",state:"Lagos",opening_hours:"",logo_url:""});
- const [productForm,setProductForm]=useState({product_name:"",description:"",category:"",price:"",image_url:"",availability:"In stock"});
+ const [productForm,setProductForm]=useState({product_name:"",description:"",category:"",price:"",image_url:"",availability:"In stock"});\n const [shopPhoto,setShopPhoto]=useState<File|null>(null);\n const [productPhoto,setProductPhoto]=useState<File|null>(null);
 
  async function load(client:SupabaseClient,uid?:string){
    const [{data:shopData},{data:productData}] = await Promise.all([
@@ -39,6 +39,16 @@ export default function MarketplacePage(){
    const {data:listener}=client.auth.onAuthStateChange((_event,session)=>{setUser(session?.user??null);void load(client,session?.user?.id);});
    return ()=>listener.subscription.unsubscribe();
  },[]);
+ async function uploadImage(file:File,folder:"shops"|"products"){
+   if(!db||!user)throw new Error("Please sign in before uploading an image.");
+   if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error("Choose a JPG, PNG or WebP image.");
+   if(file.size>5*1024*1024)throw new Error("Each image must be 5 MB or smaller.");
+   const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
+   const path=`${user.id}/${folder}/${crypto.randomUUID()}.${ext}`;
+   const {error}=await db.storage.from("marketplace-images").upload(path,file,{contentType:file.type,upsert:false});
+   if(error)throw error;
+   return db.storage.from("marketplace-images").getPublicUrl(path).data.publicUrl;
+ }
  const changeShop=(key:string,value:string)=>setShopForm(old=>({...old,[key]:value}));
  const changeProduct=(key:string,value:string)=>setProductForm(old=>({...old,[key]:value}));
 
@@ -89,7 +99,7 @@ export default function MarketplacePage(){
      <Field label="City / area *"><input required value={shopForm.city} onChange={e=>changeShop("city",e.target.value)} placeholder="e.g. Ikorodu" /></Field>
      <Field label="Full shop address *"><input required value={shopForm.address} onChange={e=>changeShop("address",e.target.value)} /></Field>
      <Field label="Opening hours"><input value={shopForm.opening_hours} onChange={e=>changeShop("opening_hours",e.target.value)} placeholder="e.g. Mon–Sat, 8am–6pm" /></Field>
-     <Field label="Shop logo/photo URL"><input type="url" value={shopForm.logo_url} onChange={e=>changeShop("logo_url",e.target.value)} placeholder="https://..." /></Field>
+     <Field label="Shop logo/photo (JPG, PNG or WebP; max 5 MB)"><input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setShopPhoto(e.target.files?.[0]||null)} /></Field>
      <Field label="About the shop" wide><textarea value={shopForm.description} onChange={e=>changeShop("description",e.target.value)} rows={3}/></Field>
      <button disabled={busy} style={btn}>{busy?"Saving…":"Save and publish shop"}</button><button type="button" onClick={()=>setShowShopForm(false)} style={secondary}>Cancel</button>
     </form>}
@@ -98,7 +108,7 @@ export default function MarketplacePage(){
      <Field label="Price in naira *"><input required type="number" min="0" step="0.01" value={productForm.price} onChange={e=>changeProduct("price",e.target.value)} /></Field>
      <Field label="Category"><input value={productForm.category} onChange={e=>changeProduct("category",e.target.value)} placeholder="e.g. Groceries, Fashion, Electronics" /></Field>
      <Field label="Availability"><select value={productForm.availability} onChange={e=>changeProduct("availability",e.target.value)}><option>In stock</option><option>Out of stock</option><option>Made to order</option></select></Field>
-     <Field label="Product image URL"><input type="url" value={productForm.image_url} onChange={e=>changeProduct("image_url",e.target.value)} placeholder="https://..." /></Field>
+     <Field label="Product photo (JPG, PNG or WebP; max 5 MB)"><input required type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setProductPhoto(e.target.files?.[0]||null)} /></Field>
      <Field label="Description" wide><textarea rows={3} value={productForm.description} onChange={e=>changeProduct("description",e.target.value)} /></Field>
      <button disabled={busy} style={btn}>{busy?"Adding…":"Publish product"}</button><button type="button" onClick={()=>setShowProductForm(false)} style={secondary}>Cancel</button>
     </form>}
@@ -113,7 +123,7 @@ export default function MarketplacePage(){
     </article>)}
    </div>
    {visible.length===0&&<div style={{background:"white",padding:30,textAlign:"center",borderRadius:12}}>No products have been listed yet. Shop owners can sign in and add their first product.</div>}
-   <p style={{fontSize:12,color:"#65746b",marginTop:28,lineHeight:1.6}}>NaijaLink helps customers discover shops and contact sellers. Product details, prices and availability are supplied by shop owners. Confirm details directly with the seller before making a purchase. NaijaLink does not process payments in this first release.</p>
+   <p style={{fontSize:12,color:"#65746b",marginTop:28,lineHeight:1.6}}>NaijaLink helps customers discover shops and contact sellers. Shop and product photos are uploaded directly by shop owners. Product details, prices and availability are supplied by shop owners. Confirm details directly with the seller before making a purchase. NaijaLink does not process payments in this first release.</p>
   </section>
  </main>;
 }
