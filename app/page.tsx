@@ -109,6 +109,7 @@ export default function Home() {
   const [selectedArea, setSelectedArea] = useState("All areas");
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
+  const [authMode, setAuthMode] = useState<"login" | "signup">("login");
   const [mobileMenu, setMobileMenu] = useState(false);
   const [showAllJobs, setShowAllJobs] = useState(false);
   const [showAllBusinesses, setShowAllBusinesses] = useState(false);
@@ -160,9 +161,13 @@ export default function Home() {
     if (!result.error && mode === "login" && result.data?.user) {
       await db.rpc("naijalink_log_sign_in");
     }
-    setMsg(result.error?.message || (mode === "signup"
-      ? "Account created. Check your email if confirmation is enabled."
-      : "You are signed in."));
+    if (result.error) {
+      setMsg(result.error.message);
+    } else if (mode === "signup" && !result.data?.session) {
+      setMsg("Your account details have been submitted. Please open your inbox, find the NaijaLink confirmation email, and tap the confirmation link. If you cannot see it, check Spam or Junk. After confirming, return to NaijaLink and sign in.");
+    } else {
+      setMsg(mode === "signup" ? "Your account has been created and you are signed in." : "You are signed in.");
+    }
     setBusy(false);
   }
 
@@ -343,7 +348,25 @@ export default function Home() {
 
       {false && <section className="join-banner"><div><span className="eyebrow">YOUR COMMUNITY IS HERE</span><h2>Have a skill? Have a business?<br /><em>Let NaijaLink know.</em></h2><p>Create an account to publish a listing and reach people looking for what you offer.</p></div><a className="button button-dark" href="#post">Get started free →</a></section>}
 
-      <section className="account-strip" id="account"><div><span className="eyebrow">WELCOME TO THE COMMUNITY</span><h2>{user ? "You're part of NaijaLink." : "Already have an account?"}</h2><p>{user ? `Signed in as ${user.email}` : "Sign in or create an account to publish and manage your listings."}</p></div>{user ? <button className="button button-light" onClick={() => db.auth.signOut()}>Sign out</button> : <div className="auth-box"><input type="email" placeholder="Email address" value={email} onChange={e => setEmail(e.target.value)} /><input type="password" placeholder="Password" value={password} onChange={e => setPassword(e.target.value)} /><button className="button button-primary" onClick={() => auth("login")} disabled={busy}>Sign in</button><button className="auth-signup" onClick={() => auth("signup")} disabled={busy}>Create a new account</button></div>}{msg && <p className="notice" role="status">{msg}</p>}</section>
+      <section className="account-strip" id="account">
+        <div className="account-strip-copy">
+          <span className="eyebrow">WELCOME TO THE COMMUNITY</span>
+          <h2>{user ? "You're part of NaijaLink." : "Join NaijaLink or sign in."}</h2>
+          <p>{user ? `Signed in as ${user.email}` : "Create an account to publish and manage listings, or sign in if you already have one."}</p>
+        </div>
+        {user ? <button className="button button-light auth-action" onClick={() => db.auth.signOut()}>Sign out</button> : <div className="auth-panel">
+          <div className="auth-tabs" role="group" aria-label="Choose account action">
+            <button type="button" className={authMode === "login" ? "auth-tab active" : "auth-tab"} aria-pressed={authMode === "login"} onClick={() => { setAuthMode("login"); setMsg(""); }}>Sign in</button>
+            <button type="button" className={authMode === "signup" ? "auth-tab active" : "auth-tab"} aria-pressed={authMode === "signup"} onClick={() => { setAuthMode("signup"); setMsg(""); }}>Create account</button>
+          </div>
+          <p className="auth-intro">{authMode === "signup" ? "New to NaijaLink? Create your free account below." : "Welcome back. Enter your details to access your account."}</p>
+          <label className="auth-label">Email address<input type="email" autoComplete="email" placeholder="you@example.com" value={email} onChange={e => setEmail(e.target.value)} /></label>
+          <label className="auth-label">Password<input type="password" autoComplete={authMode === "signup" ? "new-password" : "current-password"} placeholder="Enter your password" value={password} onChange={e => setPassword(e.target.value)} /></label>
+          <button type="button" className="button button-primary auth-submit" onClick={() => auth(authMode)} disabled={busy}>{busy ? "Please wait…" : authMode === "signup" ? "Create my account →" : "Sign in →"}</button>
+          {authMode === "signup" && <p className="auth-confirm-hint">After creating your account, check your email and tap the NaijaLink confirmation link. Also check Spam or Junk if it is not in your inbox.</p>}
+          {msg && <div className="notice auth-notice" role="status" aria-live="polite">{msg}</div>}
+        </div>}
+      </section>
 
       <section className="section account-section" id="post"><div className="account-copy"><span className="eyebrow">GROW WITH NAIJALINK</span><h2>Put what you do<br />on the map.</h2><p>Share a service or job opportunity with people across your community. Browsing is open to everyone; an account is only needed to publish.</p><div className="account-benefit">✓ Reach people searching in your area</div><div className="account-benefit">✓ Manage your published listings</div></div><div className="form-card"><h3>Publish a listing</h3><p className="form-help">Sign in first if you already have an account.</p><label>Listing type<select value={kind} onChange={e => setKind(e.target.value as "service" | "job")}><option value="service">Local service</option><option value="job">Job opportunity</option></select></label><label>Title<input value={title} onChange={e => setTitle(e.target.value)} placeholder="e.g. Experienced electrician" /></label><label>Category<input value={category} onChange={e => setCategory(e.target.value)} placeholder="e.g. Repairs & Maintenance" /></label><label>Location<input value={location} onChange={e => setLocation(e.target.value)} placeholder="e.g. Ikeja, Lagos" /></label>{kind === "service" && <><label>Contact phone number<input type="tel" value={contactPhone} onChange={e => setContactPhone(e.target.value)} placeholder="e.g. 08012345678" required /></label><label>WhatsApp number <small>(leave blank to use the phone number above)</small><input type="tel" value={whatsappPhone} onChange={e => setWhatsappPhone(e.target.value)} placeholder="e.g. 08012345678" /></label></>}{kind === "job" && <><div className="job-form-divider">JOB DETAILS</div><label>Employer or company name *<input value={employerName} onChange={e => setEmployerName(e.target.value)} placeholder="Who is hiring?" /></label><label>Who are you posting for?<select value={posterRole} onChange={e => setPosterRole(e.target.value)}><option>My company</option><option>Another employer or company</option><option>Recruitment agency</option><option>Individual employer</option></select></label><label>Employment type<select value={employmentType} onChange={e => setEmploymentType(e.target.value)}>{["Full-time","Part-time","Contract","Temporary","Internship","Graduate trainee","NYSC / Industrial attachment"].map(x => <option key={x}>{x}</option>)}</select></label><label>Salary or pay range (optional)<input value={salaryRange} onChange={e => setSalaryRange(e.target.value)} placeholder="e.g. ₦100,000–₦150,000 monthly or Negotiable" /></label><label>Experience level<select value={experienceLevel} onChange={e => setExperienceLevel(e.target.value)}>{["No experience required","Entry level","1–2 years","3–5 years","5+ years","Not specified"].map(x => <option key={x}>{x}</option>)}</select></label><label>Education or qualification (optional)<input value={educationLevel} onChange={e => setEducationLevel(e.target.value)} placeholder="e.g. SSCE, OND, HND, BSc" /></label><label>Requirements and skills (optional)<textarea value={requirements} onChange={e => setRequirements(e.target.value)} placeholder="List skills and qualifications applicants need." /></label><div className="job-form-divider">HOW TO APPLY</div><p className="form-help">Add at least one way for applicants to apply.</p><label>Application email<input type="email" value={applicationEmail} onChange={e => setApplicationEmail(e.target.value)} placeholder="recruitment@example.com" /></label><label>Application phone<input type="tel" value={applicationPhone} onChange={e => setApplicationPhone(e.target.value)} placeholder="Phone number for applicants" /></label><label>Application WhatsApp<input type="tel" value={applicationWhatsapp} onChange={e => setApplicationWhatsapp(e.target.value)} placeholder="WhatsApp number for applicants" /></label><label>Application website or link<input type="url" value={applicationUrl} onChange={e => setApplicationUrl(e.target.value)} placeholder="https://..." /></label><label>Application deadline<input type="date" value={applicationDeadline} onChange={e => setApplicationDeadline(e.target.value)} /></label><label className="permission-check"><input type="checkbox" checked={permissionConfirmed} onChange={e => setPermissionConfirmed(e.target.checked)} /> I confirm I have permission to advertise this vacancy and that the information is accurate.</label></>}<label>Description<textarea value={description} onChange={e => setDescription(e.target.value)} placeholder="Tell people what you offer..." /></label><button className="button button-primary form-submit" onClick={postListing} disabled={busy}>{busy ? "Please wait..." : "Publish listing →"}</button></div></section>
 
