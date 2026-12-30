@@ -156,10 +156,19 @@ export default function Home() {
   async function auth(mode: "signup" | "login") {
     if (!db) return;
     setConfirmationSent(false);
+    const cleanEmail = email.trim();
+    if (mode === "signup" && /@gmail\\.co$/i.test(cleanEmail)) {
+      setMsg("This Gmail address ends in @gmail.co, which is not the correct Gmail domain. Check whether it should end in @gmail.com, then try again.");
+      return;
+    }
+    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(cleanEmail)) {
+      setMsg("Please enter a complete, valid email address.");
+      return;
+    }
     setBusy(true);
     const result = mode === "signup"
-      ? await db.auth.signUp({ email, password })
-      : await db.auth.signInWithPassword({ email, password });
+      ? await db.auth.signUp({ email: cleanEmail, password })
+      : await db.auth.signInWithPassword({ email: cleanEmail, password });
     if (!result.error && mode === "login" && result.data?.user) {
       await db.rpc("naijalink_log_sign_in");
     }
@@ -368,7 +377,7 @@ export default function Home() {
           <button type="button" className="button button-primary auth-submit" onClick={() => auth(authMode)} disabled={busy}>{busy ? "Please wait…" : authMode === "signup" ? "Create my account →" : "Sign in →"}</button>
           {authMode === "signup" && <p className="auth-confirm-hint">After creating your account, open your email app and look for a message from NaijaLink. Tap its confirmation link to activate your account.</p>}
           {msg && <div className="notice auth-notice" role="status" aria-live="polite">{msg}</div>}
-          {confirmationSent && <div className="auth-email-actions"><a className="button button-primary auth-gmail-button" href="https://mail.google.com/mail/u/0/#inbox" target="_blank" rel="noopener noreferrer">Open Gmail ↗</a><p>If you use another email app, open that app instead. After confirming, return here and sign in.</p></div>}
+          {authMode === "signup" && <div className="auth-email-actions"><a className="button button-primary auth-gmail-button" href="https://mail.google.com/mail/u/0/#inbox" target="_blank" rel="noopener noreferrer">Open Gmail ↗</a><p>{confirmationSent ? "Check the inbox for the exact email address you entered. If you use another email app, open that app instead. After confirming, return here and sign in." : "After NaijaLink confirms that your email was sent, use this button to open Gmail and check the inbox for the address you entered."}</p></div>}
         </div>}
       </section>
 
