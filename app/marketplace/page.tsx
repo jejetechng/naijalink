@@ -21,7 +21,9 @@ export default function MarketplacePage(){
  const [showShopForm,setShowShopForm]=useState(false);
  const [showProductForm,setShowProductForm]=useState(false);
  const [shopForm,setShopForm]=useState({shop_name:"",owner_name:"",description:"",phone:"",whatsapp_phone:"",email:"",address:"",city:"",state:"Lagos",opening_hours:"",logo_url:""});
- const [productForm,setProductForm]=useState({product_name:"",description:"",category:"",price:"",image_url:"",availability:"In stock"});\n const [shopPhoto,setShopPhoto]=useState<File|null>(null);\n const [productPhoto,setProductPhoto]=useState<File|null>(null);
+ const [productForm,setProductForm]=useState({product_name:"",description:"",category:"",price:"",image_url:"",availability:"In stock"});
+ const [shopPhoto,setShopPhoto]=useState<File|null>(null);
+ const [productPhoto,setProductPhoto]=useState<File|null>(null);
 
  async function load(client:SupabaseClient,uid?:string){
    const [{data:shopData},{data:productData}] = await Promise.all([
