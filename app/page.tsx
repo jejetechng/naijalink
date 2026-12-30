@@ -115,8 +115,8 @@ export default function Home() {
   const [showAllServices, setShowAllServices] = useState(false);
 
   async function loadListings(client: any) {
-    const { data, error } = await client.from("listings").select("*")
-      .eq("status", "published").order("created_at", { ascending: false });
+    const { data, error } = await client.from("listings").select("id,title,description,category,location,listing_type,contact_phone,whatsapp_phone,created_at,employer_name,employment_type,salary_range,application_email,application_phone,application_whatsapp,application_url,application_deadline,requirements")
+      .eq("status", "published").order("created_at", { ascending: false }).limit(150);
     if (error) setMsg(error.message);
     else setItems(data || []);
   }
@@ -130,7 +130,7 @@ export default function Home() {
     }
     const client = createClient(url, key);
     setDb(client);
-    client.auth.getUser().then(({ data }: any) => setUser(data.user));
+    client.auth.getSession().then(({ data }: any) => setUser(data.session?.user ?? null));
     const { data: listener } = client.auth.onAuthStateChange((_event: string, session: any) => {
       setUser(session?.user ?? null);
       // Email confirmation can return to this page with a new authenticated session.
@@ -143,7 +143,7 @@ export default function Home() {
       const { data, error } = await client.from("businesses")
         .select("source_record_id,name,category,city,state,address,phone,description,website_url")
         .eq("is_published", true).eq("verification_status", "verified")
-        .order("name").limit(1000);
+        .order("name").limit(150);
       if (error) console.error("NaijaLink business search failed:", error.message);
       else setBusinesses((data || []) as Business[]);
     }
@@ -300,7 +300,7 @@ export default function Home() {
         <p className="job-source-note">These are third-party adverts, not jobs offered by NaijaLink. Check the source page for current details. Never pay to apply.</p>
       </section>
       <section className="section business-section" id="businesses">
-        <div className="section-heading"><div><span className="eyebrow">DISCOVER LOCAL COMPANIES</span><h2>Discover businesses</h2><p className="section-subtitle">Search business names, categories and locations. No sign-in needed.</p></div><div className="section-heading-actions"><span className="business-count">{businesses.length.toLocaleString()} listed businesses</span><button className="text-link" onClick={() => setShowAllBusinesses(!showAllBusinesses)}>{showAllBusinesses ? "Show fewer" : "View all businesses"} ↗</button></div></div>
+        <div className="section-heading"><div><span className="eyebrow">DISCOVER LOCAL COMPANIES</span><h2>Discover businesses</h2><p className="section-subtitle">Search business names, categories and locations. No sign-in needed.</p></div><div className="section-heading-actions"><span className="business-count">{businesses.length.toLocaleString()} businesses loaded</span><button className="text-link" onClick={() => setShowAllBusinesses(!showAllBusinesses)}>{showAllBusinesses ? "Show fewer" : "View all businesses"} ↗</button></div></div>
         <div className="business-search">
           <label className="business-query"><span>⌕</span><input value={businessQuery} onChange={e => setBusinessQuery(e.target.value)} placeholder="Search a business, e.g. supermarket, pharmacy..." aria-label="Search businesses" /></label>
           <select value={businessCategory} onChange={e => setBusinessCategory(e.target.value)} aria-label="Filter businesses by category"><option>All categories</option>{[...new Set(businesses.map(b => b.category).filter((x): x is string => Boolean(x)))].sort().map(c => <option key={c}>{c}</option>)}</select>
@@ -326,7 +326,7 @@ export default function Home() {
           {businesses.length === 0 && <div className="business-empty">Business listings are loading or temporarily unavailable. Please try again shortly.</div>}
           {businesses.length > 0 && businesses.filter(b => { const q=businessQuery.trim().toLowerCase(); const t=[b.name,b.category,b.city,b.state,b.address,b.description].filter(Boolean).join(" ").toLowerCase(); return (!q || t.includes(q)) && (businessCategory==="All categories" || b.category===businessCategory) && (businessState==="All states" || b.state===businessState); }).length === 0 && <div className="business-empty">No businesses match that search. Try another name, category or state.</div>}
         </div>
-        <p className="business-note">Showing up to 60 matching businesses. Business category artwork is illustrative, not a photograph of the actual shop or its products.</p>
+        <p className="business-note">Search currently loaded business records. Business category artwork is illustrative, not a photograph of the actual shop or its products.</p>
       </section>
 
       <section className="section listings-section" id="explore">
