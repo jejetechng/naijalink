@@ -209,3 +209,22 @@ body{background:#fbfaf6}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;transition:none!important}
 }
+
+
+/* Clearer, more accessible account actions and email confirmation guidance */
+.account-strip{align-items:flex-start}
+.account-strip-copy{max-width:390px}
+.auth-panel{width:min(100%,460px);background:#fff;color:#173326;border:1px solid #dce8dd;border-radius:16px;padding:20px;box-shadow:0 12px 32px rgba(0,0,0,.12)}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:5px;background:#edf4ed;border-radius:11px}
+.auth-tab{min-height:48px;border:2px solid transparent;border-radius:8px;background:transparent;color:#315342;font-size:14px;font-weight:800;cursor:pointer;transition:background .18s ease,color .18s ease,transform .18s ease,box-shadow .18s ease}
+.auth-tab.active{background:#087b4b;color:#fff;box-shadow:0 4px 12px rgba(8,123,75,.2)}
+.auth-tab:active,.auth-submit:active{transform:scale(.97)}
+.auth-tab:focus-visible,.auth-submit:focus-visible{outline:3px solid #f2a34a;outline-offset:3px}
+.auth-intro{font-size:13px;line-height:1.5;color:#52665a;margin:14px 0}
+.auth-label{display:block!important;font-size:12px!important;font-weight:800!important;color:#315342!important;margin:13px 0 0!important}
+.auth-label input{min-height:48px;margin-top:7px!important;font-size:15px!important;border:1px solid #cbd9ce!important;border-radius:9px!important;padding:12px 13px!important}
+.auth-label input:focus{border-color:#087b4b!important;box-shadow:0 0 0 3px rgba(8,123,75,.12)}
+.auth-submit{width:100%;min-height:51px;margin-top:17px;font-size:15px;font-weight:800}
+.auth-confirm-hint{font-size:13px;line-height:1.65;color:#365844;background:#eff7ef;border-left:4px solid #087b4b;border-radius:7px;padding:12px 13px;margin:14px 0 0}
+.auth-notice{display:block!important;margin-top:13px!important;padding:14px!important;border-radius:9px;background:#fff6df;color:#4b3a12!important;font-size:14px!important;line-height:1.65!important;white-space:normal}
+@media(max-width:620px){.auth-panel{width:100%;padding:17px}.auth-tab{min-height:50px;font-size:13px}.auth-label input{font-size:16px!important}.auth-confirm-hint,.auth-notice{font-size:13px!important}}
