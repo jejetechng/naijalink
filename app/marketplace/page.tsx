@@ -124,6 +124,26 @@ export default function MarketplacePage(){
     </form>}
    </div>}
    {!user&&<p style={{background:"#fff",padding:16,borderRadius:10}}>Want to list your shop? <Link href="/#account" style={{color:"#176b48",fontWeight:700}}>Sign in or create a NaijaLink account</Link>, then return here.</p>}
+   <section aria-labelledby="featured-shops" style={{margin:"34px 0 42px"}}>
+    <div style={{display:"flex",justifyContent:"space-between",gap:12,alignItems:"end",flexWrap:"wrap"}}>
+     <div><p style={{fontSize:12,fontWeight:700,letterSpacing:1,color:"#39815b"}}>DISCOVER ESTABLISHED RETAILERS</p><h2 id="featured-shops" style={{fontSize:30,margin:"5px 0"}}>Featured Nigerian shops</h2></div>
+     <span style={{fontSize:12,color:"#65746b"}}>Independent shop directory</span>
+    </div>
+    <p style={{color:"#5c6d64",lineHeight:1.6,maxWidth:760}}>Explore these retailers' own websites and catalogues. These are independent directory references, not registered or endorsed NaijaLink sellers. Prices, stock and branch details are controlled by each retailer.</p>
+    <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(230px,1fr))",gap:16,marginTop:18}}>
+     {[
+      {name:"Technocrat",tag:"Computers, laptops & gadgets",area:"Ikeja and Ikorodu, Lagos",url:"https://www.technocrat.com.ng/",letter:"T",bg:"linear-gradient(135deg,#123f31,#3d9b70)",desc:"Computers, laptops, smartphones and tech accessories."},
+      {name:"Made by Nigerians",tag:"Made-in-Nigeria products",area:"Lagos · check retailer for current branches",url:"https://mbn.ng/",letter:"M",bg:"linear-gradient(135deg,#8a3d21,#e7a34a)",desc:"Discover Nigerian brands, fashion, beauty and locally made goods."},
+      {name:"LIAM MART",tag:"Retail & everyday shopping",area:"See official website for locations",url:"https://liammart.com/",letter:"L",bg:"linear-gradient(135deg,#254b86,#58a8d4)",desc:"Browse the retailer's current range and store information."},
+      {name:"Cash 'N' Carry",tag:"Electronics & home appliances",area:"Multiple Lagos branches",url:"https://cncafrica.com/",letter:"C",bg:"linear-gradient(135deg,#693c19,#d48b35)",desc:"Televisions, refrigerators, air conditioners and household appliances."},
+      {name:"MallMart",tag:"Supermarket & household shopping",area:"See official website for locations",url:"https://mallmartng.com/",letter:"MM",bg:"linear-gradient(135deg,#4d347e,#9b75c9)",desc:"Explore the retailer's website for its current products and details."}
+     ].map(s=><article key={s.name} style={{background:"#fff",border:"1px solid #e4ece6",borderRadius:15,overflow:"hidden",boxShadow:"0 5px 20px #163b2810"}}>
+      <div aria-hidden="true" style={{height:112,display:"grid",placeItems:"center",background:s.bg,color:"#fff",fontWeight:900,fontSize:36,letterSpacing:1}}>{s.letter}</div>
+      <div style={{padding:17}}><small style={{color:"#43805e",fontWeight:700}}>{s.tag}</small><h3 style={{margin:"8px 0 5px",fontSize:20}}>{s.name}</h3><p style={{fontSize:13,color:"#65746b",margin:"0 0 10px"}}>📍 {s.area}</p><p style={{fontSize:14,lineHeight:1.55,color:"#5c6d64",minHeight:44}}>{s.desc}</p><a href={s.url} target="_blank" rel="noopener noreferrer" style={{...btn,display:"inline-block",textDecoration:"none"}}>Visit official website ↗</a></div>
+     </article>)}
+    </div>
+    <p style={{fontSize:12,color:"#65746b",lineHeight:1.6,marginTop:14}}>The coloured lettermarks are original NaijaLink directory placeholders, not the retailers' official logos. Contact each retailer directly to confirm product availability, prices and branch details.</p>
+   </section>
    <div id="products" style={{display:"flex",justifyContent:"space-between",gap:15,flexWrap:"wrap",alignItems:"end"}}><div><p style={{fontSize:12,fontWeight:700,letterSpacing:1,color:"#39815b"}}>FIND SOMETHING NEAR YOU</p><h2 style={{fontSize:30,margin:"5px 0"}}>Products from local shops</h2></div><span>{visible.length} products</span></div>
    <div style={{display:"flex",gap:10,margin:"18px 0 24px",flexWrap:"wrap"}}><input aria-label="Search products" placeholder="Search products or shops…" value={search} onChange={e=>setSearch(e.target.value)} style={{...inputStyle,flex:"1 1 240px"}}/><select value={stateFilter} onChange={e=>setStateFilter(e.target.value)} style={inputStyle}><option>All states</option>{states.map(s=><option key={s}>{s}</option>)}</select></div>
    <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(235px,1fr))",gap:18}}>
