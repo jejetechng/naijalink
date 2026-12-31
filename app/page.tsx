@@ -158,13 +158,37 @@ export default function Home() {
       void loadListings(client);
 
       const businessFields = "source_record_id,name,category,city,state,address,phone,description,website_url";
-      const [businessResult, serviceResult] = await Promise.all([
-        client.from("businesses").select(businessFields).eq("is_published", true).eq("state", "Lagos").lt("source_record_id", 910001).order("name").limit(1000),
-        client.from("businesses").select(businessFields).eq("is_published", true).eq("state", "Lagos").gte("source_record_id", 910001).lte("source_record_id", 910020).order("name").limit(20)
+      const businessQuery = () => client.from("businesses").select(businessFields)
+        .eq("is_published", true).eq("state", "Lagos")
+        .lt("source_record_id", 910001).order("name");
+
+      // Show the first page of directory results as soon as it arrives, while
+      // continuing to load the remaining records in the background. No records
+      // are discarded: the same 1,000-business maximum and all 20 service rows
+      // are retained, just delivered in smaller batches.
+      const [firstBusinessPage, serviceResult] = await Promise.all([
+        businessQuery().range(0, 99),
+        client.from("businesses").select(businessFields).eq("is_published", true)
+          .eq("state", "Lagos").gte("source_record_id", 910001)
+          .lte("source_record_id", 910020).order("name").limit(20)
       ]);
-      if (!cancelled) {
-        if (businessResult.error || serviceResult.error) console.error("NaijaLink directory search failed:", businessResult.error?.message || serviceResult.error?.message);
-        else setBusinesses([...(businessResult.data || []), ...(serviceResult.data || [])] as Business[]);
+
+      if (firstBusinessPage.error || serviceResult.error) {
+        console.error("NaijaLink directory search failed:", firstBusinessPage.error?.message || serviceResult.error?.message);
+      } else if (!cancelled) {
+        setBusinesses([...(firstBusinessPage.data || []), ...(serviceResult.data || [])] as Business[]);
+
+        for (let start = 100; start < 1000; start += 100) {
+          const { data, error } = await businessQuery().range(start, start + 99);
+          if (cancelled) break;
+          if (error) {
+            console.error("NaijaLink directory page failed:", error.message);
+            break;
+          }
+          if (!data?.length) break;
+          setBusinesses(current => [...current, ...(data as Business[])]);
+          if (data.length < 100) break;
+        }
       }
     }
 
