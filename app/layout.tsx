@@ -27,6 +27,10 @@ export const metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
+      <head>
+        <link rel="preconnect" href="https://images.unsplash.com" />
+        <link rel="preload" as="image" href="https://images.unsplash.com/photo-1739298061679-eaca0f50c554?auto=format&fit=crop&w=720&q=60&fm=webp" />
+      </head>
       <body>
         {children}
         <Analytics />
