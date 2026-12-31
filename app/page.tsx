@@ -261,7 +261,16 @@ export default function Home() {
 
   const serviceListings = shown.filter(item => item.listing_type === "service");
 
-  function chooseCategory(name: string) {
+  function makeDirectoryLogo(name: string, category: string | null) {
+  const cleanName = name.trim();
+  const words = cleanName.split(/\\s+/).filter(Boolean);
+  const initials = (words.length > 1 ? words[0][0] + words[1][0] : cleanName.slice(0, 2)).toUpperCase();
+  let hash = 0;
+  for (const char of cleanName + (category || "")) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+  return { initials, hue: hash % 360, pattern: hash % 3 };
+}
+
+function chooseCategory(name: string) {
     setQuery(name.split(" ")[0]);
     setFilter("service");
     document.getElementById("explore")?.scrollIntoView({ behavior: "smooth" });
@@ -363,11 +372,11 @@ export default function Home() {
         </div>
       </section>
       <section className="section business-section" id="local-service-results">
-        <div className="section-heading"><div><span className="eyebrow">FIND HELP AND SKILLED PROVIDERS</span><h2>Local Services</h2><p className="section-subtitle">Explore local service providers by category and location.</p></div><div className="section-heading-actions"><span className="business-count">{businesses.length.toLocaleString()} businesses loaded</span><button className="text-link" onClick={() => setShowAllBusinesses(!showAllBusinesses)}>{showAllBusinesses ? "Show fewer" : "View all businesses"} ↗</button></div></div>
+        <div className="section-heading"><div><span className="eyebrow">FIND HELP AND SKILLED PROVIDERS</span><h2>Local Services</h2><p className="section-subtitle">Explore local service providers by category and location.</p></div><div className="section-heading-actions"><span className="business-count">{businesses.length.toLocaleString()} local services listed</span><button className="text-link" onClick={() => setShowAllBusinesses(!showAllBusinesses)}>{showAllBusinesses ? "Show fewer" : "View all local services"} ↗</button></div></div>
         <div className="business-search">
-          <label className="business-query"><span>⌕</span><input value={businessQuery} onChange={e => setBusinessQuery(e.target.value)} placeholder="Search a business, e.g. supermarket, pharmacy..." aria-label="Search businesses" /></label>
-          <select value={businessCategory} onChange={e => setBusinessCategory(e.target.value)} aria-label="Filter businesses by category"><option>All categories</option>{[...new Set(businesses.map(b => b.category).filter((x): x is string => Boolean(x)))].sort().map(c => <option key={c}>{c}</option>)}</select>
-          <select value={businessState} onChange={e => setBusinessState(e.target.value)} aria-label="Filter businesses by state">{states.map(st => <option key={st}>{st}</option>)}</select>
+          <label className="business-query"><span>⌕</span><input value={businessQuery} onChange={e => setBusinessQuery(e.target.value)} placeholder="Search a local service, e.g. plumbing, cleaning..." aria-label="Search local services" /></label>
+          <select value={businessCategory} onChange={e => setBusinessCategory(e.target.value)} aria-label="Filter local services by category"><option>All categories</option>{[...new Set(businesses.map(b => b.category).filter((x): x is string => Boolean(x)))].sort().map(c => <option key={c}>{c}</option>)}</select>
+          <select value={businessState} onChange={e => setBusinessState(e.target.value)} aria-label="Filter local services by state">{states.map(st => <option key={st}>{st}</option>)}</select>
         </div>
         <div className="business-grid">
           {businesses.filter(b => {
@@ -378,21 +387,20 @@ export default function Home() {
             const categoryMatch = localServiceCategory === "All" || selectedTerms.some(term => `${b.category || ""} ${b.name}`.toLowerCase().includes(term));
             return categoryMatch && (!q || searchable.includes(q)) && (businessCategory === "All categories" || b.category === businessCategory) && (businessState === "All states" || b.state === businessState);
           }).slice(0, showAllBusinesses ? 1000 : 6).map(b => {
-            const category = (b.category || "Business").toLowerCase();
-            const visual = category.includes("food") || category.includes("restaurant") || category.includes("cater") ? "🍽️" : category.includes("pharmacy") || category.includes("health") ? "⚕️" : category.includes("supermarket") || category.includes("store") ? "🛍️" : category.includes("electronic") || category.includes("tech") ? "💻" : category.includes("hotel") ? "🏨" : category.includes("school") || category.includes("education") ? "📚" : category.includes("salon") || category.includes("beauty") ? "✨" : "🏬";
+            const logo = makeDirectoryLogo(b.name, b.category);
             const summary = b.description || (b.category ? `${b.name} is listed under ${b.category} in ${[b.city,b.state].filter(Boolean).join(", ") || "Nigeria"}.` : `${b.name} is listed on NaijaLink.`);
             return <article className="business-card" key={b.source_record_id}>
-              <div className="business-art" aria-label={`Illustration for ${b.category || "business"} category`}><span>{visual}</span><small>{b.category || "LOCAL BUSINESS"}</small></div>
+              <div className="business-art directory-logo-art" aria-label={`Unique directory logo for ${b.name}`}><span className="directory-logo-mark" style={{ background: `linear-gradient(145deg, hsl(${logo.hue} 58% 35%), hsl(${(logo.hue + 42) % 360} 68% 48%))` }}><i className={`directory-logo-pattern pattern-${logo.pattern}`} aria-hidden="true"></i><b>{logo.initials}</b></span><small>LOCAL SERVICE</small></div>
               <div className="business-card-body"><span className="business-pill">{b.category || "Business"}</span><h3>{b.name}</h3><p className="business-place">⌖ {[b.city,b.state].filter(Boolean).join(", ") || "Nigeria"}</p><p className="business-summary">{summary}</p>
                 {b.address && <p className="business-address">{b.address}</p>}
-                <div className="business-actions">{b.phone && <a href={`tel:${b.phone}`}>☎ Call business</a>}{b.website_url && <a href={b.website_url.startsWith("http") ? b.website_url : `https://${b.website_url}`} target="_blank" rel="noreferrer">Visit website ↗</a>}</div>
+                <div className="business-actions">{b.phone && <a href={`tel:${b.phone}`}>☎ Call Local Service</a>}{b.website_url && <a href={b.website_url.startsWith("http") ? b.website_url : `https://${b.website_url}`} target="_blank" rel="noreferrer">Visit website ↗</a>}</div>
               </div>
             </article>;
           })}
-          {businesses.length === 0 && <div className="business-empty">Business listings are loading or temporarily unavailable. Please try again shortly.</div>}
-          {businesses.length > 0 && businesses.filter(b => { const q=businessQuery.trim().toLowerCase(); const t=[b.name,b.category,b.city,b.state,b.address,b.description].filter(Boolean).join(" ").toLowerCase(); return (!q || t.includes(q)) && (businessCategory==="All categories" || b.category===businessCategory) && (businessState==="All states" || b.state===businessState); }).length === 0 && <div className="business-empty">No businesses match that search. Try another name, category or state.</div>}
+          {businesses.length === 0 && <div className="business-empty">Local service listings are loading or temporarily unavailable. Please try again shortly.</div>}
+          {businesses.length > 0 && businesses.filter(b => { const q=businessQuery.trim().toLowerCase(); const t=[b.name,b.category,b.city,b.state,b.address,b.description].filter(Boolean).join(" ").toLowerCase(); return (!q || t.includes(q)) && (businessCategory==="All categories" || b.category===businessCategory) && (businessState==="All states" || b.state===businessState); }).length === 0 && <div className="business-empty">No local services match that search. Try another name, category or state.</div>}
         </div>
-        <p className="business-note">These are directory-style local service and business profiles. Category artwork is illustrative and is not a photograph of the actual provider.</p>
+        <p className="business-note">Each local service has its own generated directory mark. These marks are identifiers, not official logos supplied by the providers.</p>
       </section>
 
       <section className="section listings-section" id="explore">
