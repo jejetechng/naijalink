@@ -1,6 +1,7 @@
  "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { createClient } from "@supabase/supabase-js";
 
 type Business = {
   source_record_id: number;
@@ -137,11 +138,6 @@ export default function Home() {
         return;
       }
 
-      // Load the database client only after the page has mounted. This keeps the
-      // Supabase library out of the initial homepage JavaScript bundle.
-      const { createClient } = await import("@supabase/supabase-js");
-      if (cancelled) return;
-
       const client = createClient(url, key);
       setDb(client);
       client.auth.getSession().then(({ data }: any) => {
@@ -157,15 +153,38 @@ export default function Home() {
       unsubscribe = () => listener.subscription.unsubscribe();
       void loadListings(client);
 
-      // Public directory data is served by a cached endpoint close to Supabase.
-      // Account/auth and member-posted listings continue using the browser client.
-      try {
-        const response = await fetch("/api/directory");
-        if (!response.ok) throw new Error(`Directory request failed (${response.status}).`);
-        const result = await response.json();
-        if (!cancelled) setBusinesses((result.businesses || []) as Business[]);
-      } catch (error) {
-        console.error("NaijaLink directory search failed:", error);
+      const businessFields = "source_record_id,name,category,city,state,address,phone,description,website_url";
+      const businessQuery = () => client.from("businesses").select(businessFields)
+        .eq("is_published", true).eq("state", "Lagos")
+        .lt("source_record_id", 910001).order("name");
+
+      // Show the first page of directory results as soon as it arrives, while
+      // continuing to load the remaining records in the background. No records
+      // are discarded: the same 1,000-business maximum and all 20 service rows
+      // are retained, just delivered in smaller batches.
+      const [firstBusinessPage, serviceResult] = await Promise.all([
+        businessQuery().range(0, 99),
+        client.from("businesses").select(businessFields).eq("is_published", true)
+          .eq("state", "Lagos").gte("source_record_id", 910001)
+          .lte("source_record_id", 910020).order("name").limit(20)
+      ]);
+
+      if (firstBusinessPage.error || serviceResult.error) {
+        console.error("NaijaLink directory search failed:", firstBusinessPage.error?.message || serviceResult.error?.message);
+      } else if (!cancelled) {
+        setBusinesses([...(firstBusinessPage.data || []), ...(serviceResult.data || [])] as Business[]);
+
+        for (let start = 100; start < 1000; start += 100) {
+          const { data, error } = await businessQuery().range(start, start + 99);
+          if (cancelled) break;
+          if (error) {
+            console.error("NaijaLink directory page failed:", error.message);
+            break;
+          }
+          if (!data?.length) break;
+          setBusinesses(current => [...current, ...(data as Business[])]);
+          if (data.length < 100) break;
+        }
       }
     }
 
