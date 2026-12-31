@@ -157,8 +157,8 @@ export default function Home() {
 
       const { data, error } = await client.from("businesses")
         .select("source_record_id,name,category,city,state,address,phone,description,website_url")
-        .eq("is_published", true)
-        .order("name").limit(150);
+        .eq("is_published", true).eq("state", "Lagos")
+        .order("name").limit(1000);
       if (!cancelled) {
         if (error) console.error("NaijaLink business search failed:", error.message);
         else setBusinesses((data || []) as Business[]);
