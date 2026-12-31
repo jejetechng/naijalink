@@ -29,7 +29,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en">
       <head>
         <link rel="preconnect" href="https://images.unsplash.com" />
-        <link rel="preload" as="image" href="https://images.unsplash.com/photo-1739298061679-eaca0f50c554?auto=format&fit=crop&w=720&q=60&fm=webp" />
+        <link rel="preload" as="image" href="https://images.unsplash.com/photo-1739298061679-eaca0f50c554?auto=format&fit=crop&w=480&q=45&fm=webp" />
       </head>
       <body>
         {children}
