@@ -1,8 +1,7 @@
-"use client";
-
 export const metadata = {
   title: "About Us | NaijaLink",
   description: "Learn about NaijaLink, a platform connecting people with Nigerian businesses, local services and opportunities.",
+  alternates: { canonical: "/about" },
 };
 
 export default function AboutPage() {
