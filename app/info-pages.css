@@ -37,3 +37,12 @@
 .info-page-footer a{color:#087b4b;font-weight:900;text-decoration:none}
 .footer-links{display:flex;flex-wrap:wrap;gap:12px 22px;margin:20px 0 24px}
 @media(max-width:620px){.info-page-header{align-items:flex-start;flex-direction:column;padding:18px 20px}.info-page-header nav{gap:14px}.info-hero{padding:58px 22px 50px}.info-hero p{font-size:14px}.info-content{padding:38px 20px 50px}.support-hours-card{grid-template-columns:1fr;padding:19px}.support-hours-card>small{grid-column:auto}.info-page-footer{padding-left:20px;padding-right:20px;flex-direction:column}}
+
+.support-contact-section{margin-top:42px}
+.support-contact-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-top:20px}
+.support-contact-card{display:flex;flex-direction:column;gap:9px;min-width:0;padding:20px;border:1px solid #dfe9df;border-radius:14px;background:#fff;text-decoration:none;box-shadow:0 8px 22px rgba(20,55,35,.045);transition:transform .18s ease,border-color .18s ease}
+.support-contact-card:hover{transform:translateY(-2px);border-color:#80b99a}
+.support-contact-label{font-size:9px;font-weight:900;letter-spacing:1.4px;color:#087b4b}
+.support-contact-card strong{font-size:14px;line-height:1.5;color:#173d2b;overflow-wrap:anywhere}
+.support-contact-card>span:last-child{font-size:12px;color:#66756b}
+@media(max-width:700px){.support-contact-grid{grid-template-columns:1fr}}
