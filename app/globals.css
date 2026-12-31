@@ -293,3 +293,11 @@ body{background:#fbfaf6}
 .local-service-card-actions a+a{background:#edf4ee;color:#176b43}
 @media(max-width:850px){.local-service-list{grid-template-columns:1fr}}
 @media(max-width:620px){.local-service-heading{align-items:flex-start;flex-direction:column}.local-service-filter-row{grid-template-columns:1fr}.local-service-filter-row button{min-height:42px}.local-service-card{grid-template-columns:82px minmax(0,1fr);gap:11px;padding:11px}.local-service-card-brand{min-height:105px}.local-service-card-brand .directory-logo-mark{width:58px;height:58px}.local-service-card h3{font-size:14px}}
+
+/* Quick access to About and Help from the mobile header. */
+.header-quick-links{display:none;align-items:center;gap:9px;margin-left:auto;margin-right:12px;font-size:11px;font-weight:800}
+.header-quick-links>a{padding:9px 10px;border-radius:7px;color:var(--deep)}
+.header-quick-links .header-help-link{background:var(--green);color:#fff}
+.nav-links .nav-about{font-weight:800}
+.nav-links .nav-support{background:#eaf4ee;color:var(--green);padding:10px 12px;border-radius:7px}
+@media(max-width:620px){.header-quick-links{display:flex}.header-quick-links>a{padding:8px 9px;font-size:10px}.site-header{padding-left:14px;padding-right:14px}.menu-toggle{margin-left:0;flex:0 0 auto}}
