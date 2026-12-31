@@ -60,6 +60,28 @@ export default function HelpSupportPage() {
           </dl>
           <small>We aim to respond to support enquiries within 1–2 business days.</small>
         </section>
+        <section className="support-contact-section">
+          <span className="info-eyebrow">CONTACT OUR TEAM</span>
+          <h2>Still need help?</h2>
+          <p>Contact NaijaLink support using the details below. Support is available during the hours listed above.</p>
+          <div className="support-contact-grid">
+            <a className="support-contact-card" href="mailto:jejelowosebastian05@gmail.com">
+              <span className="support-contact-label">EMAIL SUPPORT</span>
+              <strong>jejelowosebastian05@gmail.com</strong>
+              <span>Send us an email</span>
+            </a>
+            <a className="support-contact-card" href="https://wa.me/2349048049649" target="_blank" rel="noopener noreferrer">
+              <span className="support-contact-label">WHATSAPP SUPPORT</span>
+              <strong>09048049649</strong>
+              <span>Chat with NaijaLink support</span>
+            </a>
+            <a className="support-contact-card" href="tel:+2349048049649">
+              <span className="support-contact-label">PHONE SUPPORT</span>
+              <strong>09048049649</strong>
+              <span>Call NaijaLink support</span>
+            </a>
+          </div>
+        </section>
         <section>
           <span className="info-eyebrow">COMMON QUESTIONS</span>
           <h2>How can we help?</h2>
