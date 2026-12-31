@@ -284,6 +284,7 @@ function chooseCategory(name: string) {
       <div className="topline">Your neighbourhood. Your people. Your NaijaLink. <span>Made for Nigeria 🇳🇬</span></div>
       <header className="site-header">
         <a className="brand" href="#" aria-label="NaijaLink home"><span className="brand-mark">N</span><span>Naija<span className="brand-green">Link</span><small>LOCAL SERVICES • JOBS • BUSINESSES</small></span></a>
+        <div className="header-quick-links" aria-label="Quick links"><a href="/about">About</a><a className="header-help-link" href="/help-support">Help</a></div>
         <button className="menu-toggle" onClick={() => setMobileMenu(!mobileMenu)} aria-label="Toggle menu">☰</button>
         <nav className={mobileMenu ? "nav-links open" : "nav-links"}>
           <a href="#" onClick={() => setMobileMenu(false)}>Home</a>
@@ -291,8 +292,8 @@ function chooseCategory(name: string) {
           <a href="#businesses" onClick={() => setMobileMenu(false)}>Businesses</a>
           <a href="#local-services-categories" onClick={() => { setLocalServiceCategory("All"); setMobileMenu(false); }}>Local Services</a>
           <a href="/marketplace" onClick={() => setMobileMenu(false)}>Marketplace</a>
-          <a href="/about" onClick={() => setMobileMenu(false)}>About Us</a>
-          <a href="/help-support" onClick={() => setMobileMenu(false)}>Help &amp; Support</a>
+          <a className="nav-about" href="/about" onClick={() => setMobileMenu(false)}>About Us</a>
+          <a className="nav-support" href="/help-support" onClick={() => setMobileMenu(false)}>Help &amp; Support</a>
           <a className="nav-login" href="#account" onClick={() => setMobileMenu(false)}>{user ? "My Account" : "Sign in"}</a>
           {user?.email?.toLowerCase() === "jejelowosebastian05@gmail.com" && <a className="nav-cta" href="/admin" onClick={() => setMobileMenu(false)}>Admin Dashboard</a>}
           <a className="nav-cta" href="#post" onClick={() => setMobileMenu(false)}>＋ Publish</a>
