@@ -157,7 +157,7 @@ export default function Home() {
 
       const { data, error } = await client.from("businesses")
         .select("source_record_id,name,category,city,state,address,phone,description,website_url")
-        .eq("is_published", true).eq("verification_status", "verified")
+        .eq("is_published", true)
         .order("name").limit(150);
       if (!cancelled) {
         if (error) console.error("NaijaLink business search failed:", error.message);
@@ -380,7 +380,7 @@ export default function Home() {
           }).slice(0, showAllBusinesses ? 1000 : 6).map(b => {
             const category = (b.category || "Business").toLowerCase();
             const visual = category.includes("food") || category.includes("restaurant") || category.includes("cater") ? "🍽️" : category.includes("pharmacy") || category.includes("health") ? "⚕️" : category.includes("supermarket") || category.includes("store") ? "🛍️" : category.includes("electronic") || category.includes("tech") ? "💻" : category.includes("hotel") ? "🏨" : category.includes("school") || category.includes("education") ? "📚" : category.includes("salon") || category.includes("beauty") ? "✨" : "🏬";
-            const summary = b.category ? (b.name.toLowerCase().includes(b.category.toLowerCase()) ? `Listed under ${b.category} in ${[b.city,b.state].filter(Boolean).join(", ") || "Nigeria"}.` : `${b.name} is listed as a ${b.category.toLowerCase()} business in ${[b.city,b.state].filter(Boolean).join(", ") || "Nigeria"}.`) : `${b.name} is listed on NaijaLink. Contact the business to confirm its products and services.`;
+            const summary = b.description || (b.category ? `${b.name} is listed under ${b.category} in ${[b.city,b.state].filter(Boolean).join(", ") || "Nigeria"}.` : `${b.name} is listed on NaijaLink.`);
             return <article className="business-card" key={b.source_record_id}>
               <div className="business-art" aria-label={`Illustration for ${b.category || "business"} category`}><span>{visual}</span><small>{b.category || "LOCAL BUSINESS"}</small></div>
               <div className="business-card-body"><span className="business-pill">{b.category || "Business"}</span><h3>{b.name}</h3><p className="business-place">⌖ {[b.city,b.state].filter(Boolean).join(", ") || "Nigeria"}</p><p className="business-summary">{summary}</p>
