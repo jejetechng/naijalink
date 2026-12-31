@@ -1,6 +1,7 @@
 export const metadata = {
   title: "Help & Support | NaijaLink",
   description: "Find answers to common questions and learn how to get help using NaijaLink.",
+  alternates: { canonical: "/help-support" },
 };
 
 const faqs = [
