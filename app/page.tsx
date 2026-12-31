@@ -289,8 +289,10 @@ function chooseCategory(name: string) {
           <a href="#" onClick={() => setMobileMenu(false)}>Home</a>
           <a href="#jobs" onClick={() => setMobileMenu(false)}>Jobs</a>
           <a href="#businesses" onClick={() => setMobileMenu(false)}>Businesses</a>
+          <a href="#local-services-categories" onClick={() => { setLocalServiceCategory("All"); setMobileMenu(false); }}>Local Services</a>
           <a href="/marketplace" onClick={() => setMobileMenu(false)}>Marketplace</a>
-          <a href="#local-services-categories" onClick={() => { setLocalServiceCategory("All"); setMobileMenu(false); }}>Services</a>
+          <a href="/about" onClick={() => setMobileMenu(false)}>About Us</a>
+          <a href="/help-support" onClick={() => setMobileMenu(false)}>Help &amp; Support</a>
           <a className="nav-login" href="#account" onClick={() => setMobileMenu(false)}>{user ? "My Account" : "Sign in"}</a>
           {user?.email?.toLowerCase() === "jejelowosebastian05@gmail.com" && <a className="nav-cta" href="/admin" onClick={() => setMobileMenu(false)}>Admin Dashboard</a>}
           <a className="nav-cta" href="#post" onClick={() => setMobileMenu(false)}>＋ Publish</a>
@@ -419,7 +421,7 @@ function chooseCategory(name: string) {
 
 
 
-      <footer className="footer"><a className="brand footer-brand" href="#"><span className="brand-mark">N</span><span>Naija<span className="brand-green">Link</span><small>LOCAL SERVICES • JOBS • BUSINESSES</small></span></a><p>Connecting local talent, services and opportunities across Nigeria.</p><div className="footer-bottom"><span>© {new Date().getFullYear()} NaijaLink. Made for Nigeria 🇳🇬</span><span>Discover local. Connect better.</span></div></footer>
+      <footer className="footer"><a className="brand footer-brand" href="#"><span className="brand-mark">N</span><span>Naija<span className="brand-green">Link</span><small>LOCAL SERVICES • JOBS • BUSINESSES</small></span></a><p>Connecting local talent, services and opportunities across Nigeria.</p><nav className="footer-links" aria-label="Footer navigation"><a href="/about">About Us</a><a href="/help-support">Help &amp; Support</a><a href="#jobs">Jobs</a><a href="#businesses">Businesses</a><a href="#local-services-categories">Local Services</a><a href="/marketplace">Marketplace</a></nav><div className="footer-bottom"><span>© {new Date().getFullYear()} NaijaLink. Made for Nigeria 🇳🇬</span><span>Discover local. Connect better.</span></div></footer>
     </main>
   );
 }
