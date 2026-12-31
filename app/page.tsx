@@ -157,13 +157,14 @@ export default function Home() {
       unsubscribe = () => listener.subscription.unsubscribe();
       void loadListings(client);
 
-      const { data, error } = await client.from("businesses")
-        .select("source_record_id,name,category,city,state,address,phone,description,website_url")
-        .eq("is_published", true).eq("state", "Lagos")
-        .order("name").limit(1000);
+      const businessFields = "source_record_id,name,category,city,state,address,phone,description,website_url";
+      const [businessResult, serviceResult] = await Promise.all([
+        client.from("businesses").select(businessFields).eq("is_published", true).eq("state", "Lagos").lt("source_record_id", 910001).order("name").limit(1000),
+        client.from("businesses").select(businessFields).eq("is_published", true).eq("state", "Lagos").gte("source_record_id", 910001).lte("source_record_id", 910020).order("name").limit(20)
+      ]);
       if (!cancelled) {
-        if (error) console.error("NaijaLink business search failed:", error.message);
-        else setBusinesses((data || []) as Business[]);
+        if (businessResult.error || serviceResult.error) console.error("NaijaLink directory search failed:", businessResult.error?.message || serviceResult.error?.message);
+        else setBusinesses([...(businessResult.data || []), ...(serviceResult.data || [])] as Business[]);
       }
     }
 
