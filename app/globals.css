@@ -255,3 +255,13 @@ body{background:#fbfaf6}
 .local-service-arrow{position:absolute;right:15px;top:14px;color:var(--green);font-size:16px}
 @media(max-width:850px){.local-service-category-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:620px){.local-service-category-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.local-service-category{min-height:115px;padding:13px}.local-service-category strong{font-size:11px}}
+
+
+/* Distinct generated identity marks for each Local Services directory profile */
+.directory-logo-art{display:flex;align-items:center;justify-content:center;gap:12px;flex-direction:column}
+.directory-logo-mark{position:relative;display:grid;place-items:center;width:76px;height:76px;border-radius:23px;color:#fff;overflow:hidden;box-shadow:0 10px 22px rgba(12,38,28,.2);border:3px solid rgba(255,255,255,.78)}
+.directory-logo-mark b{position:relative;z-index:2;font-size:25px;letter-spacing:-1px;text-shadow:0 2px 5px rgba(0,0,0,.18)}
+.directory-logo-pattern{position:absolute;inset:-20%;border:1px solid rgba(255,255,255,.35);transform:rotate(35deg);border-radius:18px}
+.directory-logo-pattern.pattern-1{border-radius:50%;transform:scale(.72);border-width:8px}
+.directory-logo-pattern.pattern-2{transform:rotate(45deg) scale(.7);border-width:5px;border-radius:8px}
+.directory-logo-art small{font-size:10px;letter-spacing:1.8px;font-weight:900;color:#315342}
