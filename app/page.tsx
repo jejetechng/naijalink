@@ -51,13 +51,58 @@ const locations: Record<string, string[]> = {
 
 const seedJobs = [
   {
+    title: "Receptionist",
+    company: "The Label Store",
+    location: "Surulere, Lagos",
+    type: "Full-time · Entry level",
+    deadline: "1 Feb 2027",
+    description: "Welcome visitors, handle calls and enquiries, maintain visitor records and support daily reception administration. The advert requests OND, HND or a degree and completed NYSC; applicants should live in or around Surulere.",
+    url: "https://www.hembarecruiter.com/job/3249/receptionist-at-the-label-store-pxqfg1"
+  },
+  {
+    title: "Customer Service Executive",
+    company: "AWARI Real Estate Limited",
+    location: "Abule Egba, Lagos",
+    type: "Full-time · On-site",
+    deadline: "13 Jan 2027",
+    description: "Support guests, tenants and property owners with enquiries, bookings, complaints and follow-ups. Requires OND, HND or a degree and 1–3 years of relevant experience. Salary: ₦120,000 monthly. Apply by emailing your CV with the role title as the subject to career@awarihomes.com.",
+    url: "https://www.myjobnigeria.com/jobs/customer-service-executive-awari/"
+  },
+  {
+    title: "Receptionist",
+    company: "Talent Source Nigeria",
+    location: "Lekki, Lagos",
+    type: "Full-time · On-site",
+    deadline: "10 Jan 2027",
+    description: "Front-desk role for a hospitality brand, covering guest check-ins and check-outs, reservations and guest relations. The advert asks for front-desk experience and familiarity with hotel software and Microsoft Office.",
+    url: "https://www.myjobnigeria.com/work-arrangement/on-site/page/4/"
+  },
+  {
     title: "Facility/Admin Assistant",
     company: "CLEEN Foundation",
-    location: "Lagos (Lagos Mainland residents particularly encouraged)",
+    location: "Lagos",
     type: "Full-time",
     deadline: "8 Jan 2027",
-    description: "Support office facilities, maintenance, cleaning services, supplies, vendor coordination and records. Recent graduate with completed NYSC required; a degree in Facility Management or a related field is an advantage. Salary not stated. Apply with a one-page application and CV (maximum 3 pages) to searchcommittee@cleen.org.",
+    description: "Support office facilities, maintenance, supplies, vendors and records. Recent graduate with completed NYSC required; a related degree is an advantage. Salary not stated. Apply with a one-page application and CV (maximum 3 pages) to searchcommittee@cleen.org.",
     url: "https://cleen.org/wp-content/uploads/2026/12/VACANCY-FOR-FACILITY-AND-ADMIN-ASSISTANT-LAGOS-OFFICE.pdf"
+  },
+  {
+    title: "Front Desk Officer",
+    company: "STEM Kitchen Limited",
+    location: "Wuse Zone 6, Abuja",
+    type: "Full-time · Entry level",
+    deadline: "30 Jan 2027",
+    description: "Welcome guests, manage reservations and enquiries, coordinate orders, answer calls and support billing and customer records. Requires OND or HND in a related field. Apply by emailing your CV and cover letter to Stemkitchen840@gmail.com.",
+    url: "https://www.myjobnigeria.com/jobs/front-desk-officer-stem-kitchen-limited/"
+  },
+  {
+    title: "Customer Relationship Officer",
+    company: "Food & Environment Consult",
+    location: "Garki, Abuja",
+    type: "Full-time · Field-based",
+    deadline: "16 Jan 2027",
+    description: "Engage clients, deliver compliance notices, document follow-ups and maintain records. Requires HND, BSc or equivalent and strong communication skills. Basic salary ₦100,000 monthly plus 2% commission on successful documented outcomes. Apply through the recruitment form in the original advert.",
+    url: "https://www.myjobnigeria.com/jobs/customer-relationship-officer-food-environment-consult/"
   },
   {
     title: "Media Manager",
@@ -65,19 +110,55 @@ const seedJobs = [
     location: "Port Harcourt, Rivers State",
     type: "Full-time · On-site",
     deadline: "31 Jan 2027",
-    description: "Manage media strategy, content calendars, production and communications. Requires a Bachelor's degree or HND in Mass Communication, Journalism, Media Studies, PR or related field, plus 3–5 years' relevant experience. Salary not stated. Email CV with subject “Media Manager” to castelhrjobs@gmail.com.",
+    description: "Media strategy, content planning, production and communications role. The advert requests a relevant Bachelor's degree or HND and 3–5 years of experience. Salary not stated. Email your CV with “Media Manager” as the subject to castelhrjobs@gmail.com.",
     url: "https://www.myjobnigeria.com/jobs/media-manager-castel-resources/"
   },
   {
-    title: "Customer Relationship Officer",
-    company: "Food & Environment Consult",
-    location: "Garki, Abuja (FCT)",
-    type: "Full-time · Field-based",
-    deadline: "16 Jan 2027",
-    description: "Engage clients and businesses, serve compliance notices, document follow-ups and maintain client records. Requires HND, BSc or equivalent and strong communication skills. Basic salary ₦100,000 monthly plus 2% commission on successful documented outcomes. Apply through the 2027 recruitment form linked in the original advert.",
-    url: "https://www.myjobnigeria.com/jobs/customer-relationship-officer-food-environment-consult/"
+    title: "Customer Service Officer / Customer Care Representative",
+    company: "Castel Resources Consultancy Limited",
+    location: "Port Harcourt, Rivers State",
+    type: "Full-time · Mid-level",
+    deadline: "31 Jan 2027",
+    description: "Handle customer enquiries and complaints across phone, email and social channels, record outcomes and follow up. Requires OND, HND or a degree in a related field and previous customer-service experience. Email your CV with the role title as the subject to castelhrjobs@gmail.com.",
+    url: "https://www.myjobnigeria.com/jobs/customer-service-officer-castel/"
+  },
+  {
+    title: "Computer Sales Officer",
+    company: "Compovine Technologies Limited",
+    location: "Ikeja, Lagos · Ibadan, Oyo · Port Harcourt, Rivers",
+    type: "Full-time · 3 openings",
+    deadline: "31 Jan 2027",
+    description: "Three on-site sales vacancies across Lagos, Ibadan and Port Harcourt. The advert does not specify a qualification level or years of experience. Email your CV with “Computer Sales Officer” as the subject to hr@compovine.com.",
+    url: "https://www.myjobnigeria.com/jobs/computer-sales-officer-compovine-technologies-156978/"
+  },
+  {
+    title: "Customer Service Representative",
+    company: "LEAM Consulting Limited",
+    location: "Gate, Ibadan, Oyo State",
+    type: "Full-time",
+    deadline: "10 Jan 2027",
+    description: "Welcome visitors, answer calls and messages, resolve customer complaints and maintain records. The previously researched advert states HND or BSc and relevant customer-service experience; salary reported as ₦70,000 monthly. Check the original advert for current application instructions.",
+    url: "https://eltojobs.com/customer-service-representative-at-leam-consulting-limited-onsite-ibadan/"
+  },
+  {
+    title: "Catering Management Trainee",
+    company: "Sundry Foods",
+    location: "Abuja / Onitsha (also Owerri)",
+    type: "Contract · Trainee",
+    deadline: "31 Jan 2027",
+    description: "Training opportunity covering catering-site operations, customer service, stock management and team coordination. The previously researched advert requests a BSc or HND; check the original advert for full eligibility and application details.",
+    url: "https://eltojobs.com/catering-management-trainee-at-sundry-foods-onsite-abuja-owerri-and-onitsha/"
+  },
+  {
+    title: "Front Desk Officer / Hospital Receptionist",
+    company: "MEV Specialist Hospital",
+    location: "Wuse II, Abuja",
+    type: "Full-time",
+    deadline: "8 Jan 2027",
+    description: "Register patients, manage appointments, answer enquiries and coordinate reception records. The previously researched advert requests a relevant BSc or HND and 1–2 years of experience. Check the original advert for application instructions.",
+    url: "https://sabihire.com/jobs/front-desk-officer-hospital-receptionist-m-f7da5f10dbe8"
   }
-];;
+];;;
 
 const categories = [
   { icon: "🔧", name: "Repairs & Maintenance", hint: "Plumbers, electricians, AC" },
