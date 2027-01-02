@@ -214,6 +214,7 @@ export default function Home() {
   const [confirmationSent, setConfirmationSent] = useState(false);
   const [mobileMenu, setMobileMenu] = useState(false);
   const [showAllJobs, setShowAllJobs] = useState(false);
+  const [homepageJobCategory, setHomepageJobCategory] = useState("All categories");
   const [showAllBusinesses, setShowAllBusinesses] = useState(false);
   const [showAllServices, setShowAllServices] = useState(false);
 
@@ -464,7 +465,41 @@ function chooseCategory(name: string) {
         <a className="publish-option service-publish" href="#post" onClick={() => setKind("service")}><span>🛠️</span><strong>Publish a service</strong><small>Promote a skill or local service</small><b>List a service →</b></a>
       </section>
       <section className="section jobs-directory" id="jobs">
-        <div className="section-heading"><div><span className="eyebrow">OPPORTUNITIES ACROSS NIGERIA</span><h2>Featured jobs</h2><p className="section-subtitle">Explore current opportunities and check the original advert before applying.</p></div><a className="text-link" href="/jobs">Browse all jobs ↗</a></div>
+        <div className="section-heading"><div><span className="eyebrow">OPPORTUNITIES ACROSS NIGERIA</span><h2>Find jobs by category</h2><p className="section-subtitle">Choose a category here first, then open matching vacancies.</p></div></div>
+        <div className="homepage-job-category-picker">
+          <label htmlFor="homepage-job-category">Select a job category</label>
+          <select id="homepage-job-category" value={homepageJobCategory} onChange={e => setHomepageJobCategory(e.target.value)}>
+            <option>All categories</option>
+            <option>Social media manager</option>
+            <option>Video editing</option>
+            <option>Motion graphics</option>
+            <option>Customer care representative</option>
+            <option>Pharmacy assistant</option>
+            <option>Content creator</option>
+            <option>AI video creator and editor</option>
+            <option>Online survey</option>
+            <option>Remote job / stay-at-home job</option>
+            <option>Administrative officer</option>
+            <option>Software engineer</option>
+            <option>Secretary</option>
+            <option>Housekeeping with accommodation</option>
+            <option>Receptionist</option>
+            <option>Teacher</option>
+            <option>Front desk officer</option>
+            <option>Online job</option>
+            <option>Laboratory assistant</option>
+            <option>Mobile videographer</option>
+            <option>Junior Python officer</option>
+            <option>Virtual assistant</option>
+            <option>Programmer</option>
+            <option>Chat support</option>
+            <option>AI filmmaker</option>
+            <option>Mechanical engineer</option>
+            <option>SSCE jobs</option>
+          </select>
+          <a className="homepage-job-browse-button" href={homepageJobCategory === "All categories" ? "/jobs" : `/jobs?category=${encodeURIComponent(homepageJobCategory)}`}>Browse {homepageJobCategory === "All categories" ? "all jobs" : "this category"} ↗</a>
+        </div>
+        <div className="section-heading homepage-featured-heading"><div><span className="eyebrow">LATEST LISTINGS</span><h2>Featured jobs</h2><p className="section-subtitle">Explore current opportunities and check the original advert before applying.</p></div></div>
         <div className="job-directory-grid">
           {seedJobs.slice(0, showAllJobs ? seedJobs.length : 3).map((job, index) => <article className="job-directory-card" key={job.title + job.company}>
             <div className="job-card-heading"><span className="job-badge">{job.type}</span><span className="job-index">{String(index + 1).padStart(2,"0")}</span></div>
