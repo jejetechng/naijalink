@@ -50,11 +50,34 @@ const locations: Record<string, string[]> = {
 
 
 const seedJobs = [
-  { title:"Catering Management Trainee", company:"Sundry Foods", location:"Abuja / Onitsha (also Owerri)", type:"Contract", deadline:"31 Jan 2027", description:"Learn catering-site operations, customer service, stock management and team coordination. BSc or HND required; interest or experience in food service is useful.", url:"https://eltojobs.com/catering-management-trainee-at-sundry-foods-onsite-abuja-owerri-and-onitsha/" },
-  { title:"Customer Service Representative", company:"LEAM Consulting Limited", location:"Gate, Ibadan, Oyo State", type:"Full-time", deadline:"10 Jan 2027", description:"Welcome visitors, answer calls and messages, resolve customer complaints and maintain records. HND or BSc in a related field and customer-service experience required. Salary: ₦70,000 monthly.", url:"https://eltojobs.com/customer-service-representative-at-leam-consulting-limited-onsite-ibadan/" },
-  { title:"Front Desk Representative", company:"Soho Global Services", location:"Abuja", type:"Full-time", deadline:"Not stated", description:"Welcome visitors, answer calls and messages, and support office administration. Minimum SSCE; front-desk or administrative experience is an advantage. Salary: ₦200,000 monthly.", url:"https://eltojobs.com/front-desk-representative-at-soho-global-services-onsite-abuja/" },
-  { title:"Front Desk Officer / Hospital Receptionist", company:"MEV Specialist Hospital", location:"Wuse II, Abuja", type:"Full-time", deadline:"8 Jan 2027", description:"Register patients, manage appointments, answer enquiries and coordinate reception records. BSc or HND in a related field and 1–2 years of relevant experience required. Salary: ₦100,000–₦150,000 monthly.", url:"https://sabihire.com/jobs/front-desk-officer-hospital-receptionist-m-f7da5f10dbe8" }
-];
+  {
+    title: "Facility/Admin Assistant",
+    company: "CLEEN Foundation",
+    location: "Lagos (Lagos Mainland residents particularly encouraged)",
+    type: "Full-time",
+    deadline: "8 Jan 2027",
+    description: "Support office facilities, maintenance, cleaning services, supplies, vendor coordination and records. Recent graduate with completed NYSC required; a degree in Facility Management or a related field is an advantage. Salary not stated. Apply with a one-page application and CV (maximum 3 pages) to searchcommittee@cleen.org.",
+    url: "https://cleen.org/wp-content/uploads/2026/12/VACANCY-FOR-FACILITY-AND-ADMIN-ASSISTANT-LAGOS-OFFICE.pdf"
+  },
+  {
+    title: "Media Manager",
+    company: "Castel Resources Consultancy Limited",
+    location: "Port Harcourt, Rivers State",
+    type: "Full-time · On-site",
+    deadline: "31 Jan 2027",
+    description: "Manage media strategy, content calendars, production and communications. Requires a Bachelor's degree or HND in Mass Communication, Journalism, Media Studies, PR or related field, plus 3–5 years' relevant experience. Salary not stated. Email CV with subject “Media Manager” to castelhrjobs@gmail.com.",
+    url: "https://www.myjobnigeria.com/jobs/media-manager-castel-resources/"
+  },
+  {
+    title: "Customer Relationship Officer",
+    company: "Food & Environment Consult",
+    location: "Garki, Abuja (FCT)",
+    type: "Full-time · Field-based",
+    deadline: "16 Jan 2027",
+    description: "Engage clients and businesses, serve compliance notices, document follow-ups and maintain client records. Requires HND, BSc or equivalent and strong communication skills. Basic salary ₦100,000 monthly plus 2% commission on successful documented outcomes. Apply through the 2027 recruitment form linked in the original advert.",
+    url: "https://www.myjobnigeria.com/jobs/customer-relationship-officer-food-environment-consult/"
+  }
+];;
 
 const categories = [
   { icon: "🔧", name: "Repairs & Maintenance", hint: "Plumbers, electricians, AC" },
