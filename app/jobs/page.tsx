@@ -66,7 +66,7 @@ export default function JobsPage() {
     </section>
     <section className="jobs-results"><div className="jobs-results-heading"><div><span className="jobs-eyebrow">CURRENTLY LISTED</span><h2>{filtered.length} opportunities</h2></div><span>Updated 2 January 2027</span></div>
       <div className="jobs-grid">{filtered.map((j,i)=><article className="jobs-card" key={j.company+j.title}>
-        <div className="jobs-card-top"><span>{j.type}</span><small>{String(i+1).padStart(2,"0")}</small></div><p className="jobs-unverified">Third-party listing · Not verified by NaijaLink</p><h3>{j.title}</h3><strong>{j.company}</strong><p className="jobs-location">⌖ {j.location}</p><p className="jobs-description">{j.description}</p>
+        <div className="jobs-card-top"><span>{j.type}</span><small>{String(i+1).padStart(2,"0")}</small></div><h3>{j.title}</h3><strong>{j.company}</strong><p className="jobs-location">⌖ {j.location}</p><p className="jobs-description">{j.description}</p>
         <div className="jobs-meta"><span><b>Salary:</b> {j.salary}</span><span><b>Deadline:</b> {j.deadline}</span></div>
         <div className="jobs-tags">{j.category.map(c=><span key={c}>{c}</span>)}</div>
         <a className="jobs-apply" href={j.source} target="_blank" rel="noopener noreferrer">View original advert / Apply ↗</a>
