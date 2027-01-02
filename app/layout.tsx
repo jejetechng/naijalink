@@ -10,6 +10,11 @@ export const metadata = {
   alternates: {
     canonical: "/",
   },
+  icons: {
+    icon: [{ url: "/naijalink-mark.svg", type: "image/svg+xml" }],
+    shortcut: "/naijalink-mark.svg",
+    apple: "/naijalink-mark.svg",
+  },
   openGraph: {
     type: "website",
     url: "https://naijalink-dun.vercel.app",
