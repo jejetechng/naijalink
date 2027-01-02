@@ -402,7 +402,7 @@ function chooseCategory(name: string) {
     <main>
       <div className="topline">Your neighbourhood. Your people. Your NaijaLink. <span>Made for Nigeria 🇳🇬</span></div>
       <header className="site-header">
-        <a className="brand" href="#" aria-label="NaijaLink home"><span className="brand-mark">N</span><span>Naija<span className="brand-green">Link</span><small>LOCAL SERVICES • JOBS • BUSINESSES</small></span></a>
+        <a className="brand" href="#" aria-label="NaijaLink home"><img className="brand-logo-image" src="/naijalink-mark.svg" alt="" aria-hidden="true" /><span>Naija<span className="brand-green">Link</span><small>LOCAL SERVICES • JOBS • BUSINESSES</small></span></a>
         <div className="header-quick-links" aria-label="Quick links"><a href="/about">About</a><a className="header-help-link" href="/help-support">Help</a></div>
         <button className="menu-toggle" onClick={() => setMobileMenu(!mobileMenu)} aria-label="Toggle menu">☰</button>
         <nav className={mobileMenu ? "nav-links open" : "nav-links"}>
@@ -575,7 +575,7 @@ function chooseCategory(name: string) {
 
 
 
-      <footer className="footer"><a className="brand footer-brand" href="#"><span className="brand-mark">N</span><span>Naija<span className="brand-green">Link</span><small>LOCAL SERVICES • JOBS • BUSINESSES</small></span></a><p>Connecting local talent, services and opportunities across Nigeria.</p><nav className="footer-links" aria-label="Footer navigation"><a href="/about">About Us</a><a href="/help-support">Help &amp; Support</a><a href="#jobs">Jobs</a><a href="#businesses">Businesses</a><a href="#local-services-categories">Local Services</a><a href="/marketplace">Marketplace</a></nav><div className="footer-bottom"><span>© {new Date().getFullYear()} NaijaLink. Made for Nigeria 🇳🇬</span><span>Discover local. Connect better.</span></div></footer>
+      <footer className="footer"><a className="brand footer-brand" href="#"><img className="brand-logo-image" src="/naijalink-mark.svg" alt="" aria-hidden="true" /><span>Naija<span className="brand-green">Link</span><small>LOCAL SERVICES • JOBS • BUSINESSES</small></span></a><p>Connecting local talent, services and opportunities across Nigeria.</p><nav className="footer-links" aria-label="Footer navigation"><a href="/about">About Us</a><a href="/help-support">Help &amp; Support</a><a href="#jobs">Jobs</a><a href="#businesses">Businesses</a><a href="#local-services-categories">Local Services</a><a href="/marketplace">Marketplace</a></nav><div className="footer-bottom"><span>© {new Date().getFullYear()} NaijaLink. Made for Nigeria 🇳🇬</span><span>Discover local. Connect better.</span></div></footer>
     </main>
   );
 }
