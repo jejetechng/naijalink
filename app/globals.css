@@ -302,3 +302,11 @@ body{background:#fbfaf6}
 .nav-links .nav-support{background:#eaf4ee;color:var(--green);padding:10px 12px;border-radius:7px}
 @media(max-width:620px){.header-quick-links{display:flex}.header-quick-links>a{padding:9px 10px;font-size:12px}.site-header{padding-left:14px;padding-right:14px}.menu-toggle{margin-left:0;flex:0 0 auto}}
 
+
+
+.homepage-job-category-picker{display:grid;grid-template-columns:minmax(180px,1fr) minmax(220px,2fr) auto;gap:12px;align-items:end;margin:22px 0 30px;padding:20px;background:#f2f8f3;border:1px solid #dcebe0;border-radius:16px}
+.homepage-job-category-picker label{grid-column:1/-1;font-size:13px;font-weight:800;color:#234b32}
+.homepage-job-category-picker select{width:100%;min-height:48px;padding:0 14px;border:1px solid #cadbce;border-radius:10px;background:#fff;color:#20372a;font:inherit}
+.homepage-job-browse-button{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:10px;background:#176b3a;color:#fff;text-decoration:none;font-weight:800;white-space:nowrap}
+.homepage-featured-heading{margin-top:8px}
+@media(max-width:620px){.homepage-job-category-picker{grid-template-columns:1fr}.homepage-job-category-picker label{grid-column:auto}.homepage-job-browse-button{width:100%}}
