@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import "./jobs.css";
 
 type Job = {
@@ -30,6 +30,7 @@ const locations = ["All locations","Lagos","Port Harcourt","Ibadan","Abuja","Oni
 
 export default function JobsPage() {
   const [search,setSearch]=useState(""); const [category,setCategory]=useState("All categories");
+  useEffect(()=>{const requested=new URLSearchParams(window.location.search).get("category");if(requested&&categories.includes(requested))setCategory(requested);},[]);
   const [location,setLocation]=useState("All locations"); const [remoteOnly,setRemoteOnly]=useState(false);
   const filtered=useMemo(()=>jobs.filter(j=>{
     const text=[j.title,j.company,j.location,j.description,...j.category].join(" ").toLowerCase();
