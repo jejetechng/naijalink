@@ -406,7 +406,7 @@ function chooseCategory(name: string) {
         <button className="menu-toggle" onClick={() => setMobileMenu(!mobileMenu)} aria-label="Toggle menu">☰</button>
         <nav className={mobileMenu ? "nav-links open" : "nav-links"}>
           <a href="#" onClick={() => setMobileMenu(false)}>Home</a>
-          <a href="#jobs" onClick={() => setMobileMenu(false)}>Jobs</a>
+          <a href="/jobs" onClick={() => setMobileMenu(false)}>Jobs</a>
           <a href="#businesses" onClick={() => setMobileMenu(false)}>Businesses</a>
           <a href="#local-services-categories" onClick={() => { setLocalServiceCategory("All"); setMobileMenu(false); }}>Local Services</a>
           <a href="/marketplace" onClick={() => setMobileMenu(false)}>Marketplace</a>
@@ -464,7 +464,7 @@ function chooseCategory(name: string) {
         <a className="publish-option service-publish" href="#post" onClick={() => setKind("service")}><span>🛠️</span><strong>Publish a service</strong><small>Promote a skill or local service</small><b>List a service →</b></a>
       </section>
       <section className="section jobs-directory" id="jobs">
-        <div className="section-heading"><div><span className="eyebrow">OPPORTUNITIES ACROSS NIGERIA</span><h2>Featured jobs</h2><p className="section-subtitle">Explore current opportunities and check the original advert before applying.</p></div><button className="text-link" onClick={() => setShowAllJobs(!showAllJobs)}>{showAllJobs ? "Show fewer" : "View all jobs"} ↗</button></div>
+        <div className="section-heading"><div><span className="eyebrow">OPPORTUNITIES ACROSS NIGERIA</span><h2>Featured jobs</h2><p className="section-subtitle">Explore current opportunities and check the original advert before applying.</p></div><a className="text-link" href="/jobs">Browse all jobs ↗</a></div>
         <div className="job-directory-grid">
           {seedJobs.slice(0, showAllJobs ? seedJobs.length : 3).map((job, index) => <article className="job-directory-card" key={job.title + job.company}>
             <div className="job-card-heading"><span className="job-badge">{job.type}</span><span className="job-index">{String(index + 1).padStart(2,"0")}</span></div>
